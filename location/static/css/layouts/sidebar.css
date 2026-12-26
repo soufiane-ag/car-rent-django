@@ -1,0 +1,350 @@
+/* ============================================
+   ADMIN SIDEBAR STYLES
+   ============================================ */
+
+.admin-body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--gray-100);
+}
+
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ========== SIDEBAR ========== */
+.admin-sidebar {
+    width: 280px;
+    background: linear-gradient(180deg, var(--dark-soft) 0%, var(--dark) 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+/* Sidebar Header */
+.sidebar-header {
+    padding: 28px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 24px;
+}
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.sidebar-logo i {
+    color: var(--accent);
+    font-size: 24px;
+}
+
+.sidebar-logo span {
+    color: white;
+}
+
+.sidebar-logo .accent {
+    color: var(--accent);
+}
+
+.sidebar-subtitle {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 8px;
+    letter-spacing: 1px;
+}
+
+/* Sidebar Navigation */
+.sidebar-nav {
+    flex: 1;
+    padding: 0 16px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    margin-bottom: 4px;
+    border-radius: var(--radius-md);
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.sidebar-link i {
+    width: 22px;
+    font-size: 16px;
+}
+
+.sidebar-link:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.sidebar-link.active {
+    background: var(--primary);
+    color: white;
+}
+
+.sidebar-link.active i {
+    color: var(--accent);
+}
+
+/* Badge for notifications */
+.sidebar-link .badge {
+    background: var(--accent);
+    color: var(--dark);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: auto;
+}
+
+/* Divider */
+.sidebar-divider {
+    margin: 20px 0;
+    border-color: rgba(255,255,255,0.1);
+}
+
+/* Logout Button */
+.sidebar-logout-form {
+    margin-top: auto;
+    padding-bottom: 24px;
+}
+
+.logout-btn {
+    background: none;
+    border: none;
+    width: 100%;
+    cursor: pointer;
+    color: rgba(255,255,255,0.7);
+}
+
+.logout-btn:hover {
+    background: rgba(220, 38, 38, 0.2);
+    color: #f87171;
+}
+
+/* ========== MAIN CONTENT ========== */
+.admin-main {
+    flex: 1;
+    margin-left: 280px;
+    transition: margin-left 0.3s ease;
+}
+
+/* Top Bar */
+.admin-topbar {
+    background: white;
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--gray-200);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.sidebar-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--dark-soft);
+}
+
+.page-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dark-soft);
+}
+
+.topbar-right .admin-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: var(--gray-100);
+    border-radius: var(--radius-full);
+}
+
+.topbar-right .admin-user i {
+    font-size: 20px;
+    color: var(--accent);
+}
+
+.topbar-right .admin-user span {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* Admin Content */
+.admin-content {
+    padding: 32px;
+}
+
+/* Admin Messages */
+.admin-messages {
+    padding: 0 32px;
+    margin-top: 20px;
+}
+
+.admin-message {
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease;
+}
+
+.admin-message.success {
+    background: #dcfce7;
+    color: #166534;
+    border-left: 4px solid #22c55e;
+}
+
+.admin-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border-left: 4px solid #ef4444;
+}
+
+.admin-message.info {
+    background: #eff6ff;
+    color: #1e40af;
+    border-left: 4px solid #3b82f6;
+}
+
+/* ========== SIDEBAR COLLAPSED (Mobile) ========== */
+@media (max-width: 1024px) {
+    .sidebar-toggle {
+        display: block;
+    }
+    
+    .admin-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .admin-wrapper.sidebar-collapsed .admin-sidebar {
+        transform: translateX(0);
+    }
+    
+    .admin-main {
+        margin-left: 0;
+    }
+    
+    .admin-content {
+        padding: 24px;
+    }
+    
+    .admin-topbar {
+        padding: 12px 20px;
+    }
+}
+
+/* Desktop collapsed state (optional) */
+.admin-wrapper.sidebar-collapsed .admin-sidebar {
+    width: 80px;
+}
+
+.admin-wrapper.sidebar-collapsed .sidebar-logo span,
+.admin-wrapper.sidebar-collapsed .sidebar-subtitle,
+.admin-wrapper.sidebar-collapsed .sidebar-link span {
+    display: none;
+}
+
+.admin-wrapper.sidebar-collapsed .sidebar-link {
+    justify-content: center;
+    padding: 12px;
+}
+
+.admin-wrapper.sidebar-collapsed .sidebar-link i {
+    margin: 0;
+}
+
+.admin-wrapper.sidebar-collapsed .admin-main {
+    margin-left: 80px;
+}
+
+@media (max-width: 768px) {
+    .admin-wrapper.sidebar-collapsed .admin-sidebar {
+        width: 280px;
+    }
+    
+    .admin-wrapper.sidebar-collapsed .sidebar-logo span,
+    .admin-wrapper.sidebar-collapsed .sidebar-subtitle,
+    .admin-wrapper.sidebar-collapsed .sidebar-link span {
+        display: inline;
+    }
+    
+    .admin-wrapper.sidebar-collapsed .sidebar-link {
+        justify-content: flex-start;
+    }
+    
+    .admin-wrapper.sidebar-collapsed .admin-main {
+        margin-left: 0;
+    }
+}
+
+/* Animations */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Bouton toggle sidebar */
+.sidebar-toggle {
+    display: block;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--dark-soft);
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.sidebar-toggle:hover {
+    background: var(--gray-100);
+    color: var(--primary);
+}
+
+/* Pour desktop, le bouton est visible mais on peut le cacher si besoin */
+@media (min-width: 1025px) {
+    .sidebar-toggle {
+        display: block;
+    }
+}

@@ -1,0 +1,982 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}Gestion des utilisateurs | CarRent Admin{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    .admin-manage-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 28px 24px 40px;
+    }
+
+    .admin-manage-hero {
+        background: var(--gradient-primary);
+        border-radius: var(--radius-xl);
+        color: var(--white);
+        padding: 32px;
+        margin-bottom: 28px;
+    }
+
+    .admin-manage-hero-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .admin-manage-hero h1 {
+        font-size: 32px;
+        margin-bottom: 8px;
+    }
+
+    .admin-manage-hero p {
+        opacity: 0.85;
+        margin: 0;
+    }
+
+    .admin-manage-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-light,
+    .btn-add-user {
+        background: var(--white);
+        color: var(--primary);
+        padding: 10px 20px;
+        border-radius: 40px;
+        font-weight: 700;
+        text-decoration: none;
+        border: none;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-light:hover,
+    .btn-add-user:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .add-user-panel {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: 24px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--gray-200);
+    }
+
+    .add-user-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .add-user-header h2 {
+        margin: 0;
+        color: var(--dark);
+        font-size: 22px;
+    }
+
+    .add-user-header p {
+        margin: 6px 0 0;
+        color: var(--gray-600);
+        font-size: 14px;
+    }
+
+    .add-user-form {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .admin-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .admin-form-group label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gray-600);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .admin-input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 14px;
+        font-family: inherit;
+        background: var(--white);
+        transition: all 0.2s ease;
+    }
+
+    .admin-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-error {
+        color: #b91c1c;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .form-error ul {
+        margin: 0;
+        padding-left: 16px;
+    }
+
+    .add-user-submit {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 8px;
+    }
+
+    .btn-submit-user {
+        background: var(--gradient-primary);
+        color: var(--white);
+        border: none;
+        padding: 13px 24px;
+        border-radius: 40px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-submit-user:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .admin-filters-panel {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: 24px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .vehicles-filters-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-end;
+        width: 100%;
+    }
+
+    .vehicles-filter-group {
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .vehicles-filter-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gray-600);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .vehicles-filter-group input,
+    .vehicles-filter-group select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 14px;
+        font-family: inherit;
+        background: var(--white);
+        transition: all 0.2s ease;
+    }
+
+    .vehicles-filter-group input:focus,
+    .vehicles-filter-group select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .vehicles-filter-btn {
+        background: var(--gradient-primary);
+        color: var(--white);
+        border: none;
+        padding: 12px 24px;
+        border-radius: 40px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        height: 48px;
+    }
+
+    .vehicles-filter-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .vehicles-reset-btn {
+        background: var(--gray-100);
+        color: var(--gray-600);
+        border: 1px solid var(--gray-200);
+        padding: 12px 24px;
+        border-radius: 40px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+        height: 48px;
+    }
+
+    .vehicles-reset-btn:hover {
+        background: var(--gray-200);
+        color: var(--dark);
+    }
+
+    .admin-table-wrapper {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        overflow-x: auto;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1000px;
+    }
+
+    .admin-table th,
+    .admin-table td {
+        padding: 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .admin-table th {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--gray-600);
+        letter-spacing: 0.5px;
+        background: var(--gray-100);
+    }
+
+    .admin-table td {
+        font-size: 14px;
+        color: var(--dark-soft);
+        vertical-align: middle;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 40px;
+        font-size: 11px;
+        font-weight: 800;
+        transition: all 0.35s ease;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #15803d;
+        box-shadow: 0 0 0 rgba(22, 163, 74, 0.5);
+        animation: activePulse 1.6s infinite;
+    }
+
+    .status-inactive {
+        background: #fee2e2;
+        color: #b91c1c;
+        box-shadow: 0 0 0 rgba(185, 28, 28, 0.5);
+        animation: inactivePulse 1.6s infinite;
+    }
+
+    @keyframes activePulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.35);
+        }
+
+        70% {
+            box-shadow: 0 0 0 8px rgba(22, 163, 74, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+        }
+    }
+
+    @keyframes inactivePulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35);
+        }
+
+        70% {
+            box-shadow: 0 0 0 8px rgba(185, 28, 28, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(185, 28, 28, 0);
+        }
+    }
+
+    .status-staff {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .status-superadmin {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+
+    .status-verified {
+        background: #ecfdf3;
+        color: #15803d;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .status-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: flex-start;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        text-decoration: none;
+        border: none;
+        transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-active {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .btn-inactive {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .btn-staff {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .btn-license {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .btn-delete {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .vehicles-pagination {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 30px;
+    }
+
+    .vehicles-pagination a,
+    .vehicles-pagination span {
+        padding: 10px 16px;
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        color: var(--gray-600);
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .vehicles-pagination a:hover {
+        background: var(--gray-100);
+    }
+
+    .vehicles-pagination .vehicles-current-page {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    .empty-users {
+        text-align: center;
+        padding: 60px;
+    }
+
+    .empty-users i {
+        font-size: 48px;
+        color: var(--gray-400);
+    }
+
+    .empty-users p {
+        margin-top: 16px;
+    }
+
+    .protected-text {
+        color: var(--gray-400);
+        font-size: 12px;
+    }
+
+    @media (max-width: 1000px) {
+        .add-user-form {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .vehicles-filters-form {
+            flex-direction: column;
+        }
+
+        .vehicles-filter-group {
+            width: 100%;
+        }
+
+        .vehicles-filter-btn,
+        .vehicles-reset-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .add-user-form {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-manage-actions {
+            width: 100%;
+        }
+
+        .btn-light,
+        .btn-add-user {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-manage-container">
+
+    <section class="admin-manage-hero">
+        <div class="admin-manage-hero-top">
+            <div>
+                <h1>Gestion des utilisateurs</h1>
+                <p>Ajoutez, consultez, activez, désactivez et gérez les utilisateurs de la plateforme.</p>
+            </div>
+
+            <div class="admin-manage-actions">
+                <a href="{% url 'admin_dashboard' %}" class="btn-light">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+
+                <a href="#add-user-panel" class="btn-add-user">
+                    <i class="fas fa-user-plus"></i> Ajouter utilisateur
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="add-user-panel" id="add-user-panel">
+        <div class="add-user-header">
+            <div>
+                <h2>Ajouter un utilisateur</h2>
+                <p>Remplissez le formulaire pour créer un compte client ou administrateur.</p>
+            </div>
+        </div>
+
+        {% if add_form.non_field_errors %}
+            <div class="form-error">
+                {{ add_form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="add-user-form" id="addUserForm">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_user">
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.username.id_for_label }}">Nom d'utilisateur</label>
+                {{ add_form.username }}
+                {% if add_form.username.errors %}
+                    <div class="form-error">{{ add_form.username.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.first_name.id_for_label }}">Prénom</label>
+                {{ add_form.first_name }}
+                {% if add_form.first_name.errors %}
+                    <div class="form-error">{{ add_form.first_name.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.last_name.id_for_label }}">Nom</label>
+                {{ add_form.last_name }}
+                {% if add_form.last_name.errors %}
+                    <div class="form-error">{{ add_form.last_name.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.email.id_for_label }}">Email</label>
+                {{ add_form.email }}
+                {% if add_form.email.errors %}
+                    <div class="form-error">{{ add_form.email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.telephone.id_for_label }}">Téléphone</label>
+                {{ add_form.telephone }}
+                {% if add_form.telephone.errors %}
+                    <div class="form-error">{{ add_form.telephone.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.ville.id_for_label }}">Ville</label>
+                {{ add_form.ville }}
+                {% if add_form.ville.errors %}
+                    <div class="form-error">{{ add_form.ville.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.adresse.id_for_label }}">Adresse</label>
+                {{ add_form.adresse }}
+                {% if add_form.adresse.errors %}
+                    <div class="form-error">{{ add_form.adresse.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.numero_permis.id_for_label }}">Numéro permis</label>
+                {{ add_form.numero_permis }}
+                {% if add_form.numero_permis.errors %}
+                    <div class="form-error">{{ add_form.numero_permis.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.date_validite_permis.id_for_label }}">Date validité permis</label>
+                {{ add_form.date_validite_permis }}
+                {% if add_form.date_validite_permis.errors %}
+                    <div class="form-error">{{ add_form.date_validite_permis.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.password1.id_for_label }}">Mot de passe</label>
+                {{ add_form.password1 }}
+                {% if add_form.password1.errors %}
+                    <div class="form-error">{{ add_form.password1.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.password2.id_for_label }}">Confirmer mot de passe</label>
+                {{ add_form.password2 }}
+                {% if add_form.password2.errors %}
+                    <div class="form-error">{{ add_form.password2.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                <label for="{{ add_form.role.id_for_label }}">Rôle</label>
+                {{ add_form.role }}
+                {% if add_form.role.errors %}
+                    <div class="form-error">{{ add_form.role.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="add-user-submit">
+                <button type="submit" class="btn-submit-user">
+                    <i class="fas fa-user-plus"></i>
+                    Ajouter utilisateur
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="admin-filters-panel">
+        <form method="GET" class="vehicles-filters-form">
+            <div class="vehicles-filter-group">
+                <label><i class="fas fa-search"></i> Recherche</label>
+                <input type="text" name="q" placeholder="Nom, email ou téléphone..." value="{{ search_q }}">
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label><i class="fas fa-user-shield"></i> Statut admin</label>
+                <select name="is_staff">
+                    <option value="">Tous</option>
+                    <option value="1" {% if filter_is_staff == '1' %}selected{% endif %}>Administrateurs</option>
+                    <option value="0" {% if filter_is_staff == '0' %}selected{% endif %}>Clients</option>
+                </select>
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label><i class="fas fa-user-check"></i> Compte actif</label>
+                <select name="is_active">
+                    <option value="">Tous</option>
+                    <option value="1" {% if filter_is_active == '1' %}selected{% endif %}>Actif</option>
+                    <option value="0" {% if filter_is_active == '0' %}selected{% endif %}>Inactif</option>
+                </select>
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label><i class="fas fa-id-card"></i> Permis</label>
+                <select name="permis_valide">
+                    <option value="">Tous</option>
+                    <option value="1" {% if filter_permis_valide == '1' %}selected{% endif %}>Vérifié</option>
+                    <option value="0" {% if filter_permis_valide == '0' %}selected{% endif %}>Non vérifié</option>
+                </select>
+            </div>
+
+            <button type="submit" class="vehicles-filter-btn">
+                <i class="fas fa-filter"></i> Filtrer
+            </button>
+
+            <a href="{% url 'admin_users_list' %}" class="vehicles-reset-btn">
+                <i class="fas fa-redo-alt"></i> Réinitialiser
+            </a>
+        </form>
+    </section>
+
+    <section class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Utilisateur</th>
+                    <th>Contact</th>
+                    <th>Statut</th>
+                    <th>Permis</th>
+                    <th>Date d'inscription</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td><strong>#{{ user.id }}</strong></td>
+
+                        <td>
+                            <strong>{{ user.get_full_name|default:user.username }}</strong><br>
+                            <small>@{{ user.username }}</small>
+                        </td>
+
+                        <td>
+                            {{ user.email|default:"-" }}<br>
+                            <small>{{ user.telephone|default:"Pas de téléphone" }}</small>
+                        </td>
+
+                        <td>
+                            {% if user.is_superuser %}
+                                <span class="status-badge status-superadmin">Superadmin</span>
+                            {% else %}
+                                <div class="status-stack">
+                                    {% if user.is_staff %}
+                                        <span class="status-badge status-staff">Administrateur</span>
+                                    {% else %}
+                                        <span class="status-badge">Client</span>
+                                    {% endif %}
+
+                                    {% if user.is_active %}
+                                        <span class="status-badge status-active">Actif</span>
+                                    {% else %}
+                                        <span class="status-badge status-inactive">Désactivé</span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if user.permis_valide %}
+                                <span class="status-badge status-verified">Vérifié</span>
+                            {% else %}
+                                <span class="status-badge status-pending">En attente</span>
+                            {% endif %}
+                            {% if user.numero_permis %}
+                                <br><small>N° {{ user.numero_permis }}</small>
+                            {% endif %}
+                            {% if user.date_validite_permis %}
+                                <br><small>Valide : {{ user.date_validite_permis|date:"d/m/Y" }}</small>
+                            {% endif %}
+                            {% if user.photo_permis %}
+                                <br><a href="{{ user.photo_permis.url }}" target="_blank" style="font-size:11px; color:#2563eb; font-weight:700; text-decoration:none;"><i class="fas fa-image"></i> Voir photo permis</a>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ user.date_joined|date:"d/m/Y" }}</td>
+
+                        <td>
+                            <div class="action-buttons">
+                                {% if not user.is_superuser and user != request.user %}
+                                    {% if user.is_active %}
+                                        <button type="button"
+                                           data-url="{% url 'admin_user_toggle_active' user.id %}"
+                                           class="action-btn btn-inactive swal-toggle-active"
+                                           data-username="{{ user.username }}"
+                                           data-action-label="désactiver"
+                                           data-active-status="active">
+                                            <i class="fas fa-toggle-on"></i> Désactiver
+                                        </button>
+                                    {% else %}
+                                        <button type="button"
+                                           data-url="{% url 'admin_user_toggle_active' user.id %}"
+                                           class="action-btn btn-active swal-toggle-active"
+                                           data-username="{{ user.username }}"
+                                           data-action-label="activer"
+                                           data-active-status="inactive">
+                                            <i class="fas fa-toggle-off"></i> Activer
+                                        </button>
+                                    {% endif %}
+
+                                    <button type="button"
+                                       data-url="{% url 'admin_user_toggle_staff' user.id %}"
+                                       class="action-btn btn-staff swal-confirm"
+                                       data-title="Modifier le rôle ?"
+                                       data-text="Voulez-vous vraiment modifier le rôle de {{ user.username }} ?"
+                                       data-icon="question"
+                                       data-confirm-button="Oui, modifier">
+                                        <i class="fas fa-user-shield"></i>
+                                        {% if user.is_staff %}
+                                            Retirer admin
+                                        {% else %}
+                                            Admin
+                                        {% endif %}
+                                    </button>
+
+                                    <button type="button"
+                                       data-url="{% url 'admin_user_verify_license' user.id %}"
+                                       class="action-btn btn-license swal-confirm"
+                                       data-title="Modifier le permis ?"
+                                       data-text="Voulez-vous modifier le statut du permis de {{ user.username }} ?"
+                                       data-icon="question"
+                                       data-confirm-button="Oui, modifier">
+                                        <i class="fas fa-id-card"></i>
+                                        {% if user.permis_valide %}
+                                            Invalider
+                                        {% else %}
+                                            Vérifier
+                                        {% endif %}
+                                    </button>
+
+                                    <button type="button"
+                                       data-url="{% url 'admin_user_delete' user.id %}"
+                                       class="action-btn btn-delete swal-confirm"
+                                       data-title="Supprimer cet utilisateur ?"
+                                       data-text="Cette action est définitive. L'utilisateur {{ user.username }} sera supprimé."
+                                       data-icon="warning"
+                                       data-confirm-button="Oui, supprimer">
+                                        <i class="fas fa-trash"></i> Supprimer
+                                    </button>
+                                {% elif user == request.user %}
+                                    <span class="protected-text">Votre compte</span>
+                                {% else %}
+                                    <span class="protected-text">Protégé</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-users">
+                            <i class="fas fa-users"></i>
+                            <p>Aucun utilisateur trouvé.</p>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    {% if users.has_other_pages %}
+        <div class="vehicles-pagination">
+            {% if users.has_previous %}
+                <a href="?page={{ users.previous_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if filter_is_staff %}&is_staff={{ filter_is_staff }}{% endif %}{% if filter_is_active %}&is_active={{ filter_is_active }}{% endif %}{% if filter_permis_valide %}&permis_valide={{ filter_permis_valide }}{% endif %}">
+                    ← Précédent
+                </a>
+            {% endif %}
+
+            <span class="vehicles-current-page">
+                Page {{ users.number }} / {{ users.paginator.num_pages }}
+            </span>
+
+            {% if users.has_next %}
+                <a href="?page={{ users.next_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if filter_is_staff %}&is_staff={{ filter_is_staff }}{% endif %}{% if filter_is_active %}&is_active={{ filter_is_active }}{% endif %}{% if filter_permis_valide %}&permis_valide={{ filter_permis_valide }}{% endif %}">
+                    Suivant →
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+<form method="POST" id="adminUserActionForm" style="display:none;">
+    {% csrf_token %}
+</form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const addUserForm = document.getElementById('addUserForm');
+        const actionForm = document.getElementById('adminUserActionForm');
+
+        function submitPostAction(url) {
+            if (!actionForm || !url) return;
+            actionForm.action = url;
+            actionForm.submit();
+        }
+
+        if (addUserForm) {
+            addUserForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                Swal.fire({
+                    title: 'Ajouter cet utilisateur ?',
+                    text: 'Le nouveau compte sera créé dans la plateforme.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Oui, ajouter',
+                    cancelButtonText: 'Annuler',
+                    confirmButtonColor: '#2563eb',
+                    cancelButtonColor: '#6b7280'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        addUserForm.submit();
+                    }
+                });
+            });
+        }
+
+        document.querySelectorAll('.swal-confirm').forEach(function (button) {
+            button.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                const url = button.getAttribute('data-url');
+                const title = button.getAttribute('data-title');
+                const text = button.getAttribute('data-text');
+                const icon = button.getAttribute('data-icon');
+                const confirmButton = button.getAttribute('data-confirm-button');
+
+                Swal.fire({
+                    title: title,
+                    text: text,
+                    icon: icon,
+                    showCancelButton: true,
+                    confirmButtonText: confirmButton,
+                    cancelButtonText: 'Annuler',
+                    confirmButtonColor: icon === 'warning' ? '#dc2626' : '#2563eb',
+                    cancelButtonColor: '#6b7280'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        submitPostAction(url);
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.swal-toggle-active').forEach(function (button) {
+            button.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                const url = button.getAttribute('data-url');
+                const username = button.getAttribute('data-username');
+                const actionLabel = button.getAttribute('data-action-label');
+                const activeStatus = button.getAttribute('data-active-status');
+
+                let title = 'Activer cet utilisateur ?';
+                let text = 'Le compte de ' + username + ' sera activé.';
+                let icon = 'success';
+                let confirmColor = '#16a34a';
+
+                if (activeStatus === 'active') {
+                    title = 'Désactiver cet utilisateur ?';
+                    text = 'Le compte de ' + username + ' sera désactivé et ne pourra plus se connecter.';
+                    icon = 'warning';
+                    confirmColor = '#dc2626';
+                }
+
+                Swal.fire({
+                    title: title,
+                    text: text,
+                    icon: icon,
+                    showCancelButton: true,
+                    confirmButtonText: 'Oui, ' + actionLabel,
+                    cancelButtonText: 'Annuler',
+                    confirmButtonColor: confirmColor,
+                    cancelButtonColor: '#6b7280'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        submitPostAction(url);
+                    }
+                });
+            });
+        });
+
+        {% if add_form.errors %}
+            const addPanel = document.getElementById('add-user-panel');
+            if (addPanel) {
+                addPanel.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        {% endif %}
+    });
+</script>
+
+{% endblock %}

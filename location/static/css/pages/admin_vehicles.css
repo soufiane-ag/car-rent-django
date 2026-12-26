@@ -1,0 +1,95 @@
+/* Filtres - pleine largeur */
+.vehicles-filters-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    width: 100%;
+}
+
+.vehicles-filter-group {
+    flex: 1;
+    min-width: 180px;
+}
+
+.vehicles-filter-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray-600);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.vehicles-filter-group input,
+.vehicles-filter-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--white);
+    transition: all 0.2s;
+}
+
+.vehicles-filter-group input:focus,
+.vehicles-filter-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.vehicles-filter-btn {
+    background: var(--gradient-primary);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    height: 48px;
+}
+
+.vehicles-filter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.vehicles-reset-btn {
+    background: var(--gray-100);
+    color: var(--gray-600);
+    border: 1px solid var(--gray-200);
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    height: 48px;
+}
+
+.vehicles-reset-btn:hover {
+    background: var(--gray-200);
+    color: var(--dark);
+}
+
+@media (max-width: 768px) {
+    .vehicles-filters-form {
+        flex-direction: column;
+    }
+    
+    .vehicles-filter-group {
+        width: 100%;
+    }
+    
+    .vehicles-filter-btn,
+    .vehicles-reset-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

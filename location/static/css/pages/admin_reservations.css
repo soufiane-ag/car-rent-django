@@ -1,0 +1,611 @@
+/* ============================================
+   ADMIN MANAGE RESERVATIONS STYLES
+   ============================================ */
+
+/* Container */
+.admin-manage-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 24px 40px;
+}
+
+/* Hero Section */
+.admin-manage-hero {
+    background: var(--gradient-primary);
+    border-radius: var(--radius-xl);
+    color: var(--white);
+    padding: 32px;
+    margin-bottom: 28px;
+}
+
+.admin-manage-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.admin-manage-hero h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.admin-manage-hero p {
+    opacity: 0.85;
+    margin: 0;
+}
+
+.admin-manage-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-light {
+    background: var(--white);
+    color: var(--primary);
+    padding: 10px 20px;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-light:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-ghost {
+    background: rgba(255,255,255,0.15);
+    color: var(--white);
+    padding: 10px 20px;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-ghost:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+/* Filters Panel */
+.admin-filters-panel {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-filters-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: flex-end;
+}
+
+.admin-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-filter-field label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--gray-600);
+    letter-spacing: 0.5px;
+}
+
+.admin-filter-field input,
+.admin-filter-field select {
+    width: 100%;
+    height: 45px;
+    padding: 0 14px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.admin-filter-field input:focus,
+.admin-filter-field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.1);
+}
+
+.admin-filter-btn {
+    height: 45px;
+    padding: 0 24px;
+    background: var(--gradient-primary);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.admin-filter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Table */
+.admin-table-wrapper {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: 0;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.admin-table th {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--gray-600);
+    letter-spacing: 0.5px;
+    background: var(--gray-100);
+}
+
+.admin-table td {
+    font-size: 14px;
+    color: var(--dark-soft);
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-en_attente {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.status-confirmee {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.status-annulee {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.status-terminee {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    transition: all 0.2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-details {
+    background: #eef6ff;
+    color: var(--primary);
+}
+
+.btn-details:hover {
+    background: #dce8fa;
+}
+
+.btn-print {
+    background: #f5f3ff;
+    color: #6d28d9;
+}
+
+.btn-print:hover {
+    background: #ede9fe;
+}
+
+.btn-validate {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.btn-validate:hover {
+    background: #d1fae5;
+}
+
+/* Modal */
+.admin-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+.admin-modal.active {
+    display: flex;
+}
+
+.admin-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+}
+
+.admin-modal-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 760px;
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    box-shadow: var(--shadow-xl);
+    animation: modalFadeUp 0.25s ease;
+}
+
+.admin-modal-content h3 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    font-weight: 800;
+}
+
+.admin-modal-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.admin-modal-detail-card {
+    background: var(--gray-100);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+}
+
+.admin-modal-detail-card strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+
+.admin-modal-detail-card span {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark-soft);
+}
+
+.admin-modal-close {
+    background: var(--gradient-primary);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius-full);
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+}
+
+/* History Panel */
+.admin-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+}
+
+.admin-history-item {
+    padding: 14px;
+    background: var(--gray-100);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-200);
+}
+
+.admin-history-item strong {
+    color: var(--primary);
+}
+
+.admin-history-item small {
+    color: var(--gray-600);
+    font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .admin-filters-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-manage-hero h1 {
+        font-size: 28px;
+    }
+    
+    .admin-manage-hero-top {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .admin-filters-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-modal-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .admin-manage-container {
+        padding: 20px 16px;
+    }
+    
+    .admin-manage-hero {
+        padding: 24px;
+    }
+}
+
+.btn-refuse {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.btn-refuse:hover {
+    background: #fee2e2;
+}
+
+/* ============================================
+   MODALS - STYLE LIGHT & MODERN
+   ============================================ */
+
+/* Modal Container */
+.admin-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+.admin-modal.active {
+    display: flex;
+}
+
+/* Backdrop */
+.admin-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.2s ease;
+}
+
+/* Modal Content */
+.admin-modal-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 680px;
+    background: var(--white);
+    border-radius: 24px;
+    padding: 28px 32px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: modalSlideUp 0.3s ease;
+}
+
+/* Modal Header */
+.admin-modal-content h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--dark-soft);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--gray-100);
+}
+
+.admin-modal-content h3 i {
+    color: var(--accent);
+    font-size: 24px;
+}
+
+/* Detail Grid */
+.admin-modal-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+/* Detail Card */
+.admin-modal-detail-card {
+    background: var(--gray-50);
+    border-radius: 20px;
+    padding: 16px 18px;
+    transition: all 0.2s;
+    border: 1px solid var(--gray-100);
+}
+
+.admin-modal-detail-card:hover {
+    background: var(--white);
+    border-color: var(--gray-200);
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-modal-detail-card strong {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+
+.admin-modal-detail-card span {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark-soft);
+    word-break: break-word;
+}
+
+/* Modal Close Button */
+.admin-modal-close {
+    background: var(--gradient-primary);
+    color: var(--white);
+    border: none;
+    padding: 14px 24px;
+    border-radius: 40px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+}
+
+.admin-modal-close:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* History List */
+.admin-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 24px;
+    padding-right: 8px;
+}
+
+.admin-history-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.admin-history-list::-webkit-scrollbar-track {
+    background: var(--gray-100);
+    border-radius: 10px;
+}
+
+.admin-history-list::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 10px;
+}
+
+.admin-history-item {
+    padding: 16px;
+    background: var(--gray-50);
+    border-radius: 20px;
+    border: 1px solid var(--gray-100);
+    transition: all 0.2s;
+}
+
+.admin-history-item:hover {
+    background: var(--white);
+    border-color: var(--gray-200);
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-history-item strong {
+    color: var(--primary);
+    font-size: 14px;
+}
+
+.admin-history-item small {
+    color: var(--gray-500);
+    font-size: 11px;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Responsive Modals */
+@media (max-width: 640px) {
+    .admin-modal-content {
+        padding: 20px;
+        border-radius: 20px;
+    }
+    
+    .admin-modal-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .admin-modal-detail-card {
+        padding: 12px 14px;
+    }
+    
+    .admin-modal-content h3 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+}

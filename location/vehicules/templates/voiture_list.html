@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notre Flotte | CarRent{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<section class="vehicles-page-header">
+    <div class="container">
+        <h1>Notre Flotte Premium</h1>
+        <p>Filtrez par dates de disponibilité réelle, transmission, carburant ou budget et comparez jusqu'à 3 modèles.</p>
+    </div>
+</section>
+
+<!-- FILTERS SECTION -->
+<section class="vehicles-filters-section">
+    <div class="container">
+        <form method="GET" class="vehicles-filters-form">
+            <div class="vehicles-filter-group">
+                <label for="f_q">Recherche</label>
+                <input id="f_q" type="text" name="q" placeholder="Marque ou modèle..." value="{{ search_params.q }}">
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label for="f_cat">Catégorie</label>
+                <select id="f_cat" name="categorie">
+                    <option value="">Toutes</option>
+                    <option value="sport" {% if search_params.categorie == 'sport' %}selected{% endif %}>Sportive</option>
+                    <option value="suv" {% if search_params.categorie == 'suv' %}selected{% endif %}>SUV</option>
+                    <option value="sedan" {% if search_params.categorie == 'sedan' %}selected{% endif %}>Berline</option>
+                    <option value="citadine" {% if search_params.categorie == 'citadine' %}selected{% endif %}>Citadine</option>
+                </select>
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label for="f_carb">Carburant</label>
+                <select id="f_carb" name="carburant">
+                    <option value="">Tous</option>
+                    <option value="essence" {% if search_params.carburant == 'essence' %}selected{% endif %}>Essence</option>
+                    <option value="diesel" {% if search_params.carburant == 'diesel' %}selected{% endif %}>Diesel</option>
+                    <option value="electrique" {% if search_params.carburant == 'electrique' %}selected{% endif %}>Électrique</option>
+                    <option value="hybride" {% if search_params.carburant == 'hybride' %}selected{% endif %}>Hybride</option>
+                </select>
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label for="f_trans">Transmission</label>
+                <select id="f_trans" name="transmission">
+                    <option value="">Toutes</option>
+                    <option value="Automatique" {% if search_params.transmission == 'Automatique' %}selected{% endif %}>Automatique</option>
+                    <option value="Manuelle" {% if search_params.transmission == 'Manuelle' %}selected{% endif %}>Manuelle</option>
+                </select>
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label for="f_min">Prix min (DH)</label>
+                <input id="f_min" type="number" name="prix_min" placeholder="0" value="{{ search_params.prix_min }}">
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label for="f_max">Prix max (DH)</label>
+                <input id="f_max" type="number" name="prix_max" placeholder="2000" value="{{ search_params.prix_max }}">
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label for="f_places">Places</label>
+                <select id="f_places" name="places">
+                    <option value="">Tous</option>
+                    <option value="4" {% if search_params.places == '4' %}selected{% endif %}>4 places</option>
+                    <option value="5" {% if search_params.places == '5' %}selected{% endif %}>5 places</option>
+                    <option value="7" {% if search_params.places == '7' %}selected{% endif %}>7 places</option>
+                </select>
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label for="f_d1">Date début</label>
+                <input id="f_d1" type="date" name="date_debut" value="{{ search_params.date_debut }}">
+            </div>
+
+            <div class="vehicles-filter-group">
+                <label for="f_d2">Date fin</label>
+                <input id="f_d2" type="date" name="date_fin" value="{{ search_params.date_fin }}">
+            </div>
+
+            <button type="submit" class="vehicles-filter-btn"><i class="fas fa-filter"></i> Filtrer</button>
+            <a href="{% url 'voiture_list' %}" class="vehicles-reset-btn">Réinitialiser</a>
+        </form>
+    </div>
+</section>
+
+<!-- RESULTS HEADER -->
+<div class="container">
+    <div class="vehicles-results-header">
+        <div class="vehicles-results-count">
+            <strong>{{ total_voitures }}</strong> véhicule(s) disponible(s)
+        </div>
+
+        <div class="vehicles-sort-select">
+            <label for="sortSelect">Trier par :</label>
+            <select name="tri" id="sortSelect">
+                <option value="-date_ajout" {% if search_params.tri == '-date_ajout' %}selected{% endif %}>Plus récents</option>
+                <option value="prix_asc" {% if search_params.tri == 'prix_asc' %}selected{% endif %}>Prix croissant</option>
+                <option value="prix_desc" {% if search_params.tri == 'prix_desc' %}selected{% endif %}>Prix décroissant</option>
+                <option value="annee_desc" {% if search_params.tri == 'annee_desc' %}selected{% endif %}>Année récente</option>
+                <option value="note_desc" {% if search_params.tri == 'note_desc' %}selected{% endif %}>Mieux notés</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- VEHICLES GRID -->
+<section class="vehicles-section">
+    <div class="container">
+        {% if voitures %}
+        <div class="vehicles-grid">
+            {% for voiture in voitures %}
+            <article class="vehicle-card">
+                <div class="vehicle-image">
+                    {% if voiture.image_url %}
+                        <img src="{{ voiture.image_url }}" alt="{{ voiture.marque }} {{ voiture.nom }}">
+                    {% else %}
+                        <i class="fas fa-car"></i>
+                    {% endif %}
+                    {% if voiture.est_promo and voiture.reduction_promo %}
+                        <div class="vehicle-promo-badge"><i class="fas fa-bolt"></i> -{{ voiture.reduction_promo }}%</div>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                        <button type="button"
+                                class="fav-heart-btn {% if voiture.id in favorite_ids %}is-fav{% endif %}"
+                                data-fav-url="{% url 'toggle_favorite' voiture.id %}"
+                                aria-label="Ajouter aux favoris"
+                                title="Sauvegarder dans mes favoris">
+                            <i class="{% if voiture.id in favorite_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+                        </button>
+                    {% endif %}
+                </div>
+
+                <div class="vehicle-info">
+                    <div class="vehicle-title">
+                        <div>
+                            <div class="vehicle-brand">{{ voiture.marque }}</div>
+                            <h3>{{ voiture.nom }}</h3>
+                            {% if voiture.average_rating %}
+                                <span class="rating-pill" style="margin-top:6px;">
+                                    <i class="fas fa-star"></i> {{ voiture.average_rating }} ({{ voiture.reviews_count }})
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="vehicle-price">
+                            {% if voiture.est_promo and voiture.reduction_promo %}
+                                <span class="vehicle-price-current">{{ voiture.prix_final|floatformat:0 }} DH</span>
+                                <span class="vehicle-price-old">{{ voiture.prix_par_jour|floatformat:0 }} DH</span>
+                            {% else %}
+                                <span class="vehicle-price-current">{{ voiture.prix_par_jour|floatformat:0 }} DH</span>
+                            {% endif %}
+                            <span class="vehicle-price-period">/jour</span>
+                        </div>
+                    </div>
+
+                    <div class="vehicle-specs">
+                        {% if voiture.carburant %}
+                            <span><i class="fas fa-gas-pump"></i> {{ voiture.carburant }}</span>
+                        {% endif %}
+                        <span><i class="fas fa-gears"></i> {{ voiture.transmission }}</span>
+                        {% if voiture.nb_places %}
+                            <span><i class="fas fa-chair"></i> {{ voiture.nb_places }} pl.</span>
+                        {% endif %}
+                        {% if voiture.annee %}
+                            <span><i class="fas fa-calendar"></i> {{ voiture.annee }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="vehicle-description">
+                        {{ voiture.description|default:"Véhicule entretenu avec soin, prêt pour tous vos trajets."|truncatechars:100 }}
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+                        <label class="compare-check-pill">
+                            <input type="checkbox" class="compare-checkbox" value="{{ voiture.id }}" data-label="{{ voiture.marque }} {{ voiture.nom }}">
+                            Comparer
+                        </label>
+                        {% if voiture.categorie %}
+                            <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:#64748b;">{{ voiture.categorie }}</span>
+                        {% endif %}
+                    </div>
+
+                    <a href="{% url 'voiture_detail' voiture.id %}" class="vehicle-btn-details">
+                        Réserver / Détails <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% if voitures.has_other_pages %}
+        <div class="vehicles-pagination">
+            {% if voitures.has_previous %}
+                <a href="?page={{ voitures.previous_page_number }}{% for key, value in search_params.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}">← Précédent</a>
+            {% endif %}
+            <span class="vehicles-current-page">Page {{ voitures.number }} sur {{ voitures.paginator.num_pages }}</span>
+            {% if voitures.has_next %}
+                <a href="?page={{ voitures.next_page_number }}{% for key, value in search_params.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Suivant →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="vehicles-empty-state">
+            <i class="fas fa-car-side"></i>
+            <h3>Aucun véhicule trouvé</h3>
+            <p>Essayez d'ajuster vos filtres ou dates de disponibilité.</p>
+            <a href="{% url 'voiture_list' %}" class="btn-primary" style="display: inline-block; margin-top: 20px;">Voir toute la flotte</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Floating Comparison Bar -->
+<div class="compare-floating-bar" id="compareBar">
+    <span style="font-size:13px; font-weight:700;"><i class="fas fa-scale-balanced" style="color:#38bdf8;"></i> <span id="compareCount">0</span>/3 sélectionné(s)</span>
+    <a href="{% url 'compare_vehicles' %}" id="compareGoBtn" class="compare-go-btn">Comparer maintenant →</a>
+    <button type="button" id="compareClearBtn" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:12px;">Effacer</button>
+</div>
+
+<script>
+    function getCsrfToken() {
+        const match = document.cookie.match(/csrftoken=([^;]+)/);
+        return match ? match[1] : '';
+    }
+
+    document.getElementById('sortSelect')?.addEventListener('change', function() {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tri', this.value);
+        window.location.href = url.toString();
+    });
+
+    // Wishlist AJAX toggle
+    document.querySelectorAll('.fav-heart-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const url = this.dataset.favUrl;
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                this.classList.toggle('is-fav', data.favorited);
+                const icon = this.querySelector('i');
+                icon.className = data.favorited ? 'fas fa-heart' : 'far fa-heart';
+            } catch (err) {
+                console.error(err);
+            }
+        });
+    });
+
+    // Compare up to 3 vehicles
+    const compareBar = document.getElementById('compareBar');
+    const compareCount = document.getElementById('compareCount');
+    const compareGoBtn = document.getElementById('compareGoBtn');
+    const compareClearBtn = document.getElementById('compareClearBtn');
+    const checkboxes = document.querySelectorAll('.compare-checkbox');
+    let selectedCompare = [];
+
+    function syncCompareBar() {
+        compareCount.textContent = selectedCompare.length;
+        compareBar.classList.toggle('visible', selectedCompare.length >= 2);
+        compareGoBtn.href = "{% url 'compare_vehicles' %}?ids=" + selectedCompare.join(',');
+    }
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            if (this.checked) {
+                if (selectedCompare.length >= 3) {
+                    this.checked = false;
+                    Swal.fire({ icon: 'info', title: 'Maximum 3 véhicules', text: 'Vous pouvez comparer jusqu’à 3 véhicules simultanément.', confirmButtonColor: '#2563eb' });
+                    return;
+                }
+                selectedCompare.push(this.value);
+            } else {
+                selectedCompare = selectedCompare.filter(id => id !== this.value);
+            }
+            syncCompareBar();
+        });
+    });
+
+    compareClearBtn?.addEventListener('click', () => {
+        selectedCompare = [];
+        checkboxes.forEach(cb => cb.checked = false);
+        syncCompareBar();
+    });
+</script>
+
+{% endblock %}

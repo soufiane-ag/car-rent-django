@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact | CarRental{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contact-page {
+        max-width: 1200px;
+        margin: 60px auto;
+        padding: 0 24px;
+    }
+    
+    .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 48px;
+    }
+    
+    .contact-info {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: 32px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .contact-info h2 {
+        font-size: 28px;
+        margin-bottom: 24px;
+    }
+    
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        margin: 32px 0;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    
+    .info-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(26, 77, 140, 0.1);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .info-icon i {
+        font-size: 24px;
+        color: var(--primary);
+    }
+    
+    .info-text h4 {
+        margin: 0 0 4px;
+        font-size: 16px;
+    }
+    
+    .info-text p {
+        margin: 0;
+        color: var(--gray-600);
+    }
+    
+    .contact-form-card {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: 32px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .contact-form-card h2 {
+        font-size: 28px;
+        margin-bottom: 24px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--dark-soft);
+    }
+    
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(198,161,91,0.1);
+    }
+    
+    .btn-submit {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 14px 32px;
+        border: none;
+        border-radius: var(--radius-full);
+        font-weight: 700;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.2s;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .map-container {
+        margin-top: 60px;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .map-container iframe {
+        width: 100%;
+        height: 350px;
+        border: none;
+    }
+    
+    @media (max-width: 900px) {
+        .contact-grid {
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+        
+        .contact-page {
+            margin: 40px auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="contact-page">
+    <div class="contact-grid">
+        <!-- Left: Contact Info -->
+        <div class="contact-info">
+            <h2>📬 Nous contacter</h2>
+            <p>Une question ? Une suggestion ? N'hésitez pas à nous écrire, nous vous répondrons dans les plus brefs délais.</p>
+            
+            <div class="info-list">
+                <div class="info-item">
+                    <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div class="info-text">
+                        <h4>Adresse</h4>
+                        <p>123 Avenue Hassan II, Casablanca, Maroc</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fas fa-phone-alt"></i></div>
+                    <div class="info-text">
+                        <h4>Téléphone</h4>
+                        <p>+212 5 22 123 456</p>
+                        <p>+212 6 12 345 678</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fas fa-envelope"></i></div>
+                    <div class="info-text">
+                        <h4>Email</h4>
+                        <p>contact@carrent.ma</p>
+                        <p>support@carrent.ma</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fas fa-clock"></i></div>
+                    <div class="info-text">
+                        <h4>Horaires</h4>
+                        <p>Lundi - Vendredi : 9h - 19h</p>
+                        <p>Samedi : 10h - 16h</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-social">
+                <h4>Suivez-nous</h4>
+                <div style="display: flex; gap: 12px; margin-top: 12px;">
+                    <a href="#" style="width: 40px; height: 40px; background: var(--gray-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary);"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" style="width: 40px; height: 40px; background: var(--gray-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary);"><i class="fab fa-instagram"></i></a>
+                    <a href="#" style="width: 40px; height: 40px; background: var(--gray-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary);"><i class="fab fa-twitter"></i></a>
+                    <a href="#" style="width: 40px; height: 40px; background: var(--gray-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary);"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right: Contact Form -->
+        <div class="contact-form-card">
+            <h2>✉️ Envoyez-nous un message</h2>
+            
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="auth-message error" style="margin-bottom: 16px;">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="id_nom">Nom complet</label>
+                    {{ form.nom }}
+                    {% if form.nom.errors %}<div style="color:#b91c1c; font-size:12px; margin-top:4px;">{{ form.nom.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_email">Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div style="color:#b91c1c; font-size:12px; margin-top:4px;">{{ form.email.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_sujet">Sujet</label>
+                    {{ form.sujet }}
+                    {% if form.sujet.errors %}<div style="color:#b91c1c; font-size:12px; margin-top:4px;">{{ form.sujet.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_message">Message</label>
+                    {{ form.message }}
+                    {% if form.message.errors %}<div style="color:#b91c1c; font-size:12px; margin-top:4px;">{{ form.message.errors }}</div>{% endif %}
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-paper-plane"></i> Envoyer le message
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Map -->
+    <div class="map-container">
+        <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d212387.41865783813!2d-7.699081614250147!3d33.57311027762445!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xda7cd4778aa113b%3A0xb06c1d84f310fd3!2sCasablanca%2C%20Morocco!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s" 
+            allowfullscreen="" 
+            loading="lazy">
+        </iframe>
+    </div>
+</div>
+
+{% endblock %}

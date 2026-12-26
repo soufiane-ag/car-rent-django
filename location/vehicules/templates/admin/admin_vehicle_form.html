@@ -1,0 +1,936 @@
+{% extends 'base_admin.html' %}
+{% load static l10n %}
+
+{% block title %}{{ title }} | CarRent Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .vehicle-form-page {
+        padding: 28px 24px 40px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .vehicle-form-hero {
+        background: var(--gradient-primary);
+        border-radius: var(--radius-xl);
+        color: var(--white);
+        padding: 30px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+        flex-wrap: wrap;
+    }
+
+    .vehicle-form-hero-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .vehicle-form-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .vehicle-form-hero h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 900;
+    }
+
+    .vehicle-form-hero p {
+        margin: 7px 0 0;
+        opacity: 0.85;
+        font-size: 15px;
+    }
+
+    .hero-back-btn {
+        background: var(--white);
+        color: var(--primary);
+        padding: 11px 20px;
+        border-radius: 40px;
+        text-decoration: none;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .hero-back-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .vehicle-form-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .vehicle-form-card,
+    .vehicle-preview-card {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--gray-200);
+        overflow: hidden;
+    }
+
+    .form-section {
+        padding: 26px;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .section-title .section-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 13px;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .section-title h3 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 900;
+        color: var(--dark);
+    }
+
+    .section-title p {
+        margin: 3px 0 0;
+        font-size: 13px;
+        color: var(--gray-600);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--gray-700);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .required-star {
+        color: #dc2626;
+        font-weight: 900;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid var(--gray-200);
+        border-radius: 14px;
+        font-family: inherit;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        background: var(--white);
+        color: var(--dark);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 95px;
+        line-height: 1.6;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-help {
+        font-size: 12px;
+        color: var(--gray-600);
+        line-height: 1.5;
+    }
+
+    .hidden-file-input {
+        display: none;
+    }
+
+    .image-upload-box {
+        min-height: 112px;
+        border: 2px dashed var(--gray-200);
+        border-radius: 18px;
+        background:
+            linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(34, 197, 94, 0.05)),
+            var(--white);
+        padding: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition: all 0.2s ease;
+    }
+
+    .image-upload-box:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .image-upload-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .image-upload-box strong {
+        display: block;
+        color: var(--dark);
+        font-size: 14px;
+        font-weight: 900;
+        margin-bottom: 5px;
+    }
+
+    .image-upload-box span {
+        color: var(--gray-600);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .selected-file-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 6px;
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .form-options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .option-card {
+        border: 1px solid var(--gray-200);
+        border-radius: 18px;
+        padding: 18px;
+        background: var(--white);
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .option-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+        border-color: var(--accent);
+    }
+
+    .option-card input {
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        accent-color: var(--accent);
+    }
+
+    .option-card strong {
+        display: block;
+        color: var(--dark);
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .option-card span {
+        display: block;
+        color: var(--gray-600);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .form-actions {
+        padding: 24px 26px;
+        display: flex;
+        gap: 14px;
+        justify-content: flex-end;
+        background: var(--gray-100);
+    }
+
+    .btn-save,
+    .btn-cancel {
+        padding: 13px 26px;
+        border-radius: 40px;
+        font-weight: 800;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+    .btn-save {
+        background: var(--gradient-primary);
+        color: var(--white);
+        min-width: 190px;
+    }
+
+    .btn-cancel {
+        background: var(--white);
+        color: var(--dark-soft);
+        border: 1px solid var(--gray-200);
+        min-width: 150px;
+    }
+
+    .btn-save:hover,
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .vehicle-preview-card {
+        position: sticky;
+        top: 90px;
+    }
+
+    .preview-header {
+        padding: 22px;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .preview-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--dark);
+    }
+
+    .preview-header p {
+        margin: 5px 0 0;
+        color: var(--gray-600);
+        font-size: 13px;
+    }
+
+    .preview-body {
+        padding: 22px;
+    }
+
+    .preview-image {
+        height: 190px;
+        border-radius: 18px;
+        background:
+            linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(34, 197, 94, 0.08)),
+            var(--gray-100);
+        border: 1px dashed var(--gray-200);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gray-600);
+        margin-bottom: 18px;
+        overflow: hidden;
+    }
+
+    .preview-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .preview-image i {
+        font-size: 42px;
+        color: var(--accent);
+    }
+
+    .preview-title {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--dark);
+        margin-bottom: 8px;
+    }
+
+    .preview-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .preview-badge {
+        padding: 6px 10px;
+        border-radius: 40px;
+        background: var(--gray-100);
+        color: var(--gray-700);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .preview-price {
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--accent);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    .preview-price span {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gray-600);
+        margin-bottom: 4px;
+    }
+
+    .preview-price strong {
+        font-size: 24px;
+        font-weight: 900;
+    }
+
+    .preview-description {
+        color: var(--gray-600);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .preview-status {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .status-pill {
+        padding: 7px 11px;
+        border-radius: 40px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .status-available {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-unavailable {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .status-promo {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    @media (max-width: 1100px) {
+        .vehicle-form-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .vehicle-preview-card {
+            position: static;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .vehicle-form-page {
+            padding: 20px 16px 30px;
+        }
+
+        .vehicle-form-hero {
+            padding: 24px;
+        }
+
+        .vehicle-form-hero-left {
+            align-items: flex-start;
+        }
+
+        .vehicle-form-hero h1 {
+            font-size: 24px;
+        }
+
+        .form-grid,
+        .form-options-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-save,
+        .btn-cancel {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="vehicle-form-page">
+
+    <section class="vehicle-form-hero">
+        <div class="vehicle-form-hero-left">
+            <div class="vehicle-form-icon">
+                <i class="fas fa-car-side"></i>
+            </div>
+
+            <div>
+                <h1>{{ title }}</h1>
+                <p>Ajoutez ou modifiez les informations du véhicule avec une fiche claire et complète.</p>
+            </div>
+        </div>
+
+        <a href="{% url 'admin_vehicles_list' %}" class="hero-back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Retour aux véhicules
+        </a>
+    </section>
+
+    <div class="vehicle-form-layout">
+
+        <form method="POST" enctype="multipart/form-data" class="vehicle-form-card" id="vehicleForm">
+            {% csrf_token %}
+
+            <section class="form-section">
+                <div class="section-title">
+                    <div class="section-icon">
+                        <i class="fas fa-circle-info"></i>
+                    </div>
+                    <div>
+                        <h3>Informations principales</h3>
+                        <p>Les données visibles dans la fiche du véhicule.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Marque <span class="required-star">*</span></label>
+                        <input type="text" name="marque" id="marqueInput" value="{{ form.marque.value|default:'' }}" placeholder="Ex: BMW, Renault, Audi..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Modèle <span class="required-star">*</span></label>
+                        <input type="text" name="nom" id="nomInput" value="{{ form.nom.value|default:'' }}" placeholder="Ex: X5, Clio 4, A3..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Prix par jour DH <span class="required-star">*</span></label>
+                        <input type="number" step="0.01" min="0.01" name="prix_par_jour" id="prixInput" value="{{ form.prix_par_jour.value|default:''|unlocalize }}" placeholder="Ex: 350" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Image du véhicule</label>
+
+                        <label class="image-upload-box" for="imageInput">
+                            <div class="image-upload-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+
+                            <div>
+                                <strong>Choisir une image</strong>
+                                <span>JPG, PNG ou WEBP — l’image sera enregistrée automatiquement.</span>
+                            </div>
+                        </label>
+
+                        <input type="file" name="image" id="imageInput" accept="image/*" class="hidden-file-input">
+
+                        {% if vehicle and vehicle.image %}
+                            <span class="form-help">Image actuelle : {{ vehicle.image }}</span>
+                        {% else %}
+                            <span class="form-help">Aucune image sélectionnée pour le moment.</span>
+                        {% endif %}
+
+                        <span class="selected-file-name" id="selectedFileName" style="display: none;">
+                            <i class="fas fa-image"></i>
+                            <span></span>
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-title">
+                    <div class="section-icon">
+                        <i class="fas fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h3>Catégorie et caractéristiques</h3>
+                        <p>Classement, carburant et informations techniques.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select name="categorie" id="categorieInput">
+                            <option value="">-- Sélectionner --</option>
+                            <option value="sport" {% if form.categorie.value == 'sport' %}selected{% endif %}>Sportive</option>
+                            <option value="suv" {% if form.categorie.value == 'suv' %}selected{% endif %}>SUV</option>
+                            <option value="sedan" {% if form.categorie.value == 'sedan' %}selected{% endif %}>Berline</option>
+                            <option value="citadine" {% if form.categorie.value == 'citadine' %}selected{% endif %}>Citadine</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Carburant</label>
+                        <select name="carburant" id="carburantInput">
+                            <option value="">-- Sélectionner --</option>
+                            <option value="Essence" {% if form.carburant.value == 'Essence' %}selected{% endif %}>Essence</option>
+                            <option value="Diesel" {% if form.carburant.value == 'Diesel' %}selected{% endif %}>Diesel</option>
+                            <option value="Électrique" {% if form.carburant.value == 'Électrique' %}selected{% endif %}>Électrique</option>
+                            <option value="Hybride" {% if form.carburant.value == 'Hybride' %}selected{% endif %}>Hybride</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Transmission</label>
+                        <select name="transmission" id="transmissionInput">
+                            <option value="Automatique" {% if form.transmission.value == 'Automatique' or not form.transmission.value %}selected{% endif %}>Automatique</option>
+                            <option value="Manuelle" {% if form.transmission.value == 'Manuelle' %}selected{% endif %}>Manuelle</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Statut du véhicule (Flotte)</label>
+                        <select name="statut_vehicule" id="statutVehiculeInput">
+                            <option value="disponible" {% if form.statut_vehicule.value == 'disponible' or not form.statut_vehicule.value %}selected{% endif %}>Disponible</option>
+                            <option value="louee" {% if form.statut_vehicule.value == 'louee' %}selected{% endif %}>Louée</option>
+                            <option value="maintenance" {% if form.statut_vehicule.value == 'maintenance' %}selected{% endif %}>En maintenance (bloque la réservation)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nombre de places</label>
+                        <input type="number" min="1" max="50" name="nb_places" id="placesInput" value="{{ form.nb_places.value|default:''|unlocalize }}" placeholder="Ex: 5">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nombre de portes</label>
+                        <input type="number" min="1" max="10" name="nb_portes" id="portesInput" value="{{ form.nb_portes.value|default:''|unlocalize }}" placeholder="Ex: 4">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Année</label>
+                        <input type="number" min="1950" max="2100" name="annee" id="anneeInput" value="{{ form.annee.value|default:''|unlocalize }}" placeholder="Ex: 2022">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Réduction promo %</label>
+                        <input type="number" min="0" max="100" name="reduction_promo" id="reductionInput" value="{{ form.reduction_promo.value|default:''|unlocalize }}" placeholder="Ex: 10">
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-title">
+                    <div class="section-icon">
+                        <i class="fas fa-align-left"></i>
+                    </div>
+                    <div>
+                        <h3>Description et équipements</h3>
+                        <p>Ajoutez les détails qui donnent envie de réserver ce véhicule.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Description</label>
+                        <textarea name="description" id="descriptionInput" rows="4" placeholder="Décrivez le véhicule, son état, son confort, ses avantages...">{{ form.description.value|default:'' }}</textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Équipements</label>
+                        <textarea name="equipements" id="equipementsInput" rows="3" placeholder="GPS, Climatisation, Bluetooth, Caméra de recul...">{{ form.equipements.value|default:'' }}</textarea>
+                        <span class="form-help">Séparez les équipements par des virgules.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-title">
+                    <div class="section-icon">
+                        <i class="fas fa-toggle-on"></i>
+                    </div>
+                    <div>
+                        <h3>Disponibilité et promotion</h3>
+                        <p>Définissez l’état de publication du véhicule.</p>
+                    </div>
+                </div>
+
+                <div class="form-options-grid">
+                    <label class="option-card">
+                        <input type="checkbox" name="disponible" id="disponibleInput" {% if vehicle.disponible or not vehicle %}checked{% endif %}>
+                        <div>
+                            <strong>Disponible</strong>
+                            <span>Le véhicule sera visible comme disponible pour les clients.</span>
+                        </div>
+                    </label>
+
+                    <label class="option-card">
+                        <input type="checkbox" name="est_promo" id="promoInput" {% if vehicle.est_promo %}checked{% endif %}>
+                        <div>
+                            <strong>En promotion</strong>
+                            <span>Active une réduction promotionnelle sur ce véhicule.</span>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{% url 'admin_vehicles_list' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i>
+                    Annuler
+                </a>
+
+                <button type="submit" class="btn-save">
+                    <i class="fas fa-save"></i>
+                    Enregistrer
+                </button>
+            </div>
+        </form>
+
+        <aside class="vehicle-preview-card">
+            <div class="preview-header">
+                <h3>Aperçu rapide</h3>
+                <p>Visualisation simplifiée de la fiche véhicule.</p>
+            </div>
+
+            <div class="preview-body">
+                <div class="preview-image" id="previewImageBox">
+                    {% if vehicle and vehicle.image_url %}
+                        <img src="{{ vehicle.image_url }}" alt="Aperçu véhicule">
+                    {% else %}
+                        <i class="fas fa-car-side"></i>
+                    {% endif %}
+                </div>
+
+                <div class="preview-title" id="previewTitle">
+                    {% if vehicle.marque or vehicle.nom %}
+                        {{ vehicle.marque }} {{ vehicle.nom }}
+                    {% else %}
+                        Nouveau véhicule
+                    {% endif %}
+                </div>
+
+                <div class="preview-meta">
+                    <span class="preview-badge" id="previewCategorie">{{ vehicle.categorie|default:"Catégorie" }}</span>
+                    <span class="preview-badge" id="previewCarburant">{{ vehicle.carburant|default:"Carburant" }}</span>
+
+                    <span class="preview-badge" id="previewPlaces">
+                        {% if vehicle.nb_places %}
+                            {{ vehicle.nb_places }} places
+                        {% else %}
+                            Places
+                        {% endif %}
+                    </span>
+
+                    <span class="preview-badge" id="previewAnnee">{{ vehicle.annee|default:"Année" }}</span>
+                </div>
+
+                <div class="preview-price">
+                    <span>Prix par jour</span>
+                    <strong id="previewPrice">
+                        {% if vehicle.prix_par_jour %}
+                            {{ vehicle.prix_par_jour }} DH
+                        {% else %}
+                            0 DH
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="preview-description" id="previewDescription">
+                    {% if vehicle.description %}
+                        {{ vehicle.description }}
+                    {% else %}
+                        La description du véhicule apparaîtra ici pendant la saisie.
+                    {% endif %}
+                </div>
+
+                <div class="preview-status">
+                    <span class="status-pill status-available" id="previewAvailable">
+                        Disponible
+                    </span>
+
+                    <span class="status-pill status-promo" id="previewPromo" style="{% if not vehicle.est_promo %}display: none;{% endif %}">
+                        Promotion
+                    </span>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const marqueInput = document.getElementById('marqueInput');
+        const nomInput = document.getElementById('nomInput');
+        const prixInput = document.getElementById('prixInput');
+        const imageInput = document.getElementById('imageInput');
+        const categorieInput = document.getElementById('categorieInput');
+        const carburantInput = document.getElementById('carburantInput');
+        const placesInput = document.getElementById('placesInput');
+        const anneeInput = document.getElementById('anneeInput');
+        const descriptionInput = document.getElementById('descriptionInput');
+        const disponibleInput = document.getElementById('disponibleInput');
+        const promoInput = document.getElementById('promoInput');
+
+        const previewTitle = document.getElementById('previewTitle');
+        const previewPrice = document.getElementById('previewPrice');
+        const previewCategorie = document.getElementById('previewCategorie');
+        const previewCarburant = document.getElementById('previewCarburant');
+        const previewPlaces = document.getElementById('previewPlaces');
+        const previewAnnee = document.getElementById('previewAnnee');
+        const previewDescription = document.getElementById('previewDescription');
+        const previewAvailable = document.getElementById('previewAvailable');
+        const previewPromo = document.getElementById('previewPromo');
+        const previewImageBox = document.getElementById('previewImageBox');
+        const selectedFileName = document.getElementById('selectedFileName');
+
+        function updateTextPreview() {
+            const marque = marqueInput ? marqueInput.value.trim() : '';
+            const nom = nomInput ? nomInput.value.trim() : '';
+            const prix = prixInput ? prixInput.value.trim() : '';
+            const categorie = categorieInput ? categorieInput.value.trim() : '';
+            const carburant = carburantInput ? carburantInput.value.trim() : '';
+            const places = placesInput ? placesInput.value.trim() : '';
+            const annee = anneeInput ? anneeInput.value.trim() : '';
+            const description = descriptionInput ? descriptionInput.value.trim() : '';
+
+            previewTitle.textContent = (marque || nom) ? `${marque} ${nom}`.trim() : 'Nouveau véhicule';
+            previewPrice.textContent = prix ? `${prix} DH` : '0 DH';
+            previewCategorie.textContent = categorie ? categorie : 'Catégorie';
+            previewCarburant.textContent = carburant ? carburant : 'Carburant';
+            previewPlaces.textContent = places ? `${places} places` : 'Places';
+            previewAnnee.textContent = annee ? annee : 'Année';
+            previewDescription.textContent = description ? description : 'La description du véhicule apparaîtra ici pendant la saisie.';
+
+            if (disponibleInput && disponibleInput.checked) {
+                previewAvailable.textContent = 'Disponible';
+                previewAvailable.classList.remove('status-unavailable');
+                previewAvailable.classList.add('status-available');
+            } else {
+                previewAvailable.textContent = 'Indisponible';
+                previewAvailable.classList.remove('status-available');
+                previewAvailable.classList.add('status-unavailable');
+            }
+
+            if (promoInput && promoInput.checked) {
+                previewPromo.style.display = 'inline-block';
+            } else {
+                previewPromo.style.display = 'none';
+            }
+        }
+
+        function updateImagePreview() {
+            if (!imageInput || !imageInput.files || !imageInput.files[0]) {
+                return;
+            }
+
+            const file = imageInput.files[0];
+
+            if (selectedFileName) {
+                selectedFileName.style.display = 'inline-flex';
+                selectedFileName.querySelector('span').textContent = file.name;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                previewImageBox.innerHTML = `<img src="${event.target.result}" alt="Aperçu véhicule">`;
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        const inputs = [
+            marqueInput,
+            nomInput,
+            prixInput,
+            categorieInput,
+            carburantInput,
+            placesInput,
+            anneeInput,
+            descriptionInput,
+            disponibleInput,
+            promoInput
+        ];
+
+        inputs.forEach(function (input) {
+            if (input) {
+                input.addEventListener('input', updateTextPreview);
+                input.addEventListener('change', updateTextPreview);
+            }
+        });
+
+        if (imageInput) {
+            imageInput.addEventListener('change', function () {
+                updateTextPreview();
+                updateImagePreview();
+            });
+        }
+
+        updateTextPreview();
+    });
+</script>
+
+{% endblock %}

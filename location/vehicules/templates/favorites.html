@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes favoris | CarRent{% endblock %}
+
+{% block content %}
+<section class="vehicles-page-header">
+    <div class="container">
+        <h1><i class="fas fa-heart" style="color:#ef4444;"></i> Mes Véhicules Favoris</h1>
+        <p>Retrouvez rapidement vos modèles sauvegardés et réservez-les en un clic.</p>
+    </div>
+</section>
+
+<section class="vehicles-section">
+    <div class="container">
+        {% if favorites %}
+            <div class="vehicles-grid">
+                {% for fav in favorites %}
+                    {% with voiture=fav.voiture %}
+                    <article class="vehicle-card">
+                        <div class="vehicle-image">
+                            {% if voiture.image_url %}
+                                <img src="{{ voiture.image_url }}" alt="{{ voiture.marque }} {{ voiture.nom }}">
+                            {% else %}
+                                <i class="fas fa-car"></i>
+                            {% endif %}
+                            <form method="POST" action="{% url 'toggle_favorite' voiture.id %}" style="margin:0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'favorites_list' %}">
+                                <button type="submit" class="fav-heart-btn is-fav" title="Retirer des favoris" aria-label="Retirer des favoris">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="vehicle-info">
+                            <div class="vehicle-title">
+                                <div>
+                                    <div class="vehicle-brand">{{ voiture.marque }}</div>
+                                    <h3>{{ voiture.nom }}</h3>
+                                </div>
+                                <div class="vehicle-price">
+                                    <span class="vehicle-price-current">{{ voiture.prix_final|floatformat:0 }} DH</span>
+                                    <span class="vehicle-price-period">/jour</span>
+                                </div>
+                            </div>
+                            <div class="vehicle-specs">
+                                {% if voiture.carburant %}<span><i class="fas fa-gas-pump"></i> {{ voiture.carburant }}</span>{% endif %}
+                                <span><i class="fas fa-gears"></i> {{ voiture.transmission }}</span>
+                            </div>
+                            <a href="{% url 'voiture_detail' voiture.id %}" class="vehicle-btn-details">
+                                Voir & Réserver <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </article>
+                    {% endwith %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="vehicles-empty-state">
+                <i class="far fa-heart"></i>
+                <h3>Votre liste de favoris est vide</h3>
+                <p>Cliquez sur le cœur sur n'importe quel véhicule de notre flotte pour le retrouver ici.</p>
+                <a href="{% url 'voiture_list' %}" class="btn-primary" style="display:inline-block; margin-top:16px;">Explorer la flotte</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

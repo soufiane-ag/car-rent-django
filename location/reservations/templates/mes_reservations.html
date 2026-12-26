@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}Mes réservations | CarRent{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reservations.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="reservations-page">
+    <section class="reservations-hero">
+        <div class="hero-card">
+            <div class="hero-top">
+                <div>
+                    <div class="hero-badge"><i class="fas fa-calendar-check"></i> Espace personnel</div>
+                    <h1 class="page-title">Mes réservations</h1>
+                    <p class="page-subtitle">
+                        Suivez l'avancement de vos locations, téléchargez vos contrats PDF et évaluez vos véhicules après restitution.
+                    </p>
+                </div>
+
+                <div class="hero-actions">
+                    <a href="{% url 'favorites_list' %}" class="hero-link secondary">
+                        <i class="fas fa-heart"></i> Mes favoris
+                    </a>
+                    <a href="{% url 'voiture_list' %}" class="hero-link primary">
+                        <i class="fas fa-car-side"></i> Nouvelle location
+                    </a>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <span class="number">{{ reservations|length }}</span>
+                    <span class="label">Réservations enregistrées</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number">PDF</span>
+                    <span class="label">Contrats instantanés</span>
+                </div>
+                <div class="stat-box">
+                    <span class="number">24/7</span>
+                    <span class="label">Assistance Maroc</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="reservations-section">
+        <div class="section-head">
+            <h2>Historique & Suivi</h2>
+            <p>Visualisez chaque étape de vos locations, options incluses et statut de paiement.</p>
+        </div>
+
+        {% if reservations %}
+            <div class="reservation-list">
+                {% for reservation in reservations %}
+                    <article class="reservation-card">
+                        <div class="reservation-inner">
+                            <div class="reservation-top">
+                                <div class="car-main">
+                                    <div class="car-thumb">
+                                        {% if reservation.voiture.image_url %}
+                                            <img src="{{ reservation.voiture.image_url }}" alt="{{ reservation.voiture.nom }}">
+                                        {% else %}
+                                            <i class="fas fa-car-side"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <h3 class="reservation-title">
+                                            {{ reservation.voiture.marque }} {{ reservation.voiture.nom }}
+                                        </h3>
+                                        <p class="reservation-subtitle">
+                                            Réf. #{{ reservation.id }} • Demandée le {{ reservation.date_reservation|date:"d/m/Y à H:i" }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <span class="pill-badge pill-pay-{{ reservation.statut_paiement }}">
+                                        <i class="fas fa-credit-card"></i> {{ reservation.get_statut_paiement_display }}
+                                    </span>
+                                    <span class="status-badge status-{{ reservation.statut }}">
+                                        {{ reservation.get_statut_display }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Step-by-step booking timeline -->
+                            <div class="booking-timeline">
+                                <div class="timeline-step done">
+                                    <span class="dot"><i class="fas fa-check"></i></span>
+                                    <span>Demande envoyée</span>
+                                </div>
+                                <div class="timeline-line {% if reservation.statut == 'confirmee' or reservation.statut == 'terminee' %}done{% endif %}"></div>
+                                {% if reservation.statut == 'refusee' or reservation.statut == 'annulee' %}
+                                    <div class="timeline-step danger">
+                                        <span class="dot"><i class="fas fa-times"></i></span>
+                                        <span>{{ reservation.get_statut_display }}</span>
+                                    </div>
+                                {% else %}
+                                    <div class="timeline-step {% if reservation.statut == 'confirmee' or reservation.statut == 'terminee' %}done{% else %}active{% endif %}">
+                                        <span class="dot">{% if reservation.statut == 'confirmee' or reservation.statut == 'terminee' %}<i class="fas fa-check"></i>{% else %}2{% endif %}</span>
+                                        <span>Confirmation agence</span>
+                                    </div>
+                                    <div class="timeline-line {% if reservation.statut == 'terminee' %}done{% endif %}"></div>
+                                    <div class="timeline-step {% if reservation.statut == 'terminee' %}done{% elif reservation.statut == 'confirmee' %}active{% endif %}">
+                                        <span class="dot">{% if reservation.statut == 'terminee' %}<i class="fas fa-flag-checkered"></i>{% else %}3{% endif %}</span>
+                                        <span>Location terminée</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="reservation-info-grid">
+                                <div class="info-card">
+                                    <div class="info-label"><i class="fas fa-calendar-day"></i> Départ</div>
+                                    <div class="info-value">{{ reservation.date_debut|date:"d/m/Y" }}</div>
+                                </div>
+                                <div class="info-card">
+                                    <div class="info-label"><i class="fas fa-calendar-week"></i> Retour</div>
+                                    <div class="info-value">{{ reservation.date_fin|date:"d/m/Y" }}</div>
+                                </div>
+                                <div class="info-card">
+                                    <div class="info-label"><i class="fas fa-money-bill-wave"></i> Montant total</div>
+                                    <div class="info-value">{{ reservation.montant_total|floatformat:0 }} DH</div>
+                                </div>
+                                <div class="info-card">
+                                    <div class="info-label"><i class="fas fa-sliders"></i> Options</div>
+                                    <div class="info-value" style="font-size:13px;">
+                                        {% if reservation.options_details %}
+                                            {% for opt in reservation.options_details %}{{ opt.label }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                        {% else %}
+                                            Standard
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="reservation-footer">
+                                <div class="footer-note">
+                                    Durée : <strong>{{ reservation.nombre_jours }} jour(s)</strong>
+                                    {% if reservation.statut == 'refusee' and reservation.motif_refus %}
+                                        <br><span style="color: #b91c1c;"><strong>Motif du refus :</strong> {{ reservation.motif_refus }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="footer-actions">
+                                    <a href="{% url 'voiture_detail' reservation.voiture.id %}" class="action-btn btn-view">
+                                        <i class="fas fa-car"></i> Véhicule
+                                    </a>
+
+                                    {% if reservation.statut == 'confirmee' or reservation.statut == 'terminee' %}
+                                        <a href="{% url 'client_reservation_contract_pdf' reservation.id %}" target="_blank" class="action-btn btn-edit" style="background:#0b1120; color:#fff;">
+                                            <i class="fas fa-file-pdf"></i> Contrat PDF
+                                        </a>
+                                    {% endif %}
+
+                                    {% if reservation.statut == 'terminee' %}
+                                        {% if not reservation.review %}
+                                            <a href="{% url 'voiture_detail' reservation.voiture.id %}#avis" class="action-btn btn-edit" style="background:#fef3c7; color:#92400e;">
+                                                <i class="fas fa-star"></i> Laisser un avis
+                                            </a>
+                                        {% else %}
+                                            <span class="pill-badge pill-license-ok"><i class="fas fa-star"></i> Avis publié ({{ reservation.review.note }}/5)</span>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    {% if reservation.statut == 'en_attente' %}
+                                        <button type="button" class="action-btn btn-edit open-edit-modal"
+                                            data-reservation-id="{{ reservation.id }}"
+                                            data-car-name="{{ reservation.voiture.marque }} {{ reservation.voiture.nom }}"
+                                            data-date-debut="{{ reservation.date_debut|date:'Y-m-d' }}"
+                                            data-date-fin="{{ reservation.date_fin|date:'Y-m-d' }}"
+                                            data-price="{{ reservation.voiture.prix_final|unlocalize }}">
+                                            <i class="fas fa-pen"></i> Modifier
+                                        </button>
+
+                                        <form method="POST" action="{% url 'annuler_reservation' reservation.id %}" class="cancel-form" style="margin:0;">
+                                            {% csrf_token %}
+                                            <button type="button" class="action-btn btn-cancel swal-cancel-reservation">
+                                                <i class="fas fa-ban"></i> Annuler
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-calendar-xmark"></i></div>
+                <h3>Aucune réservation pour le moment</h3>
+                <p>Parcourez notre flotte et réservez votre premier véhicule en quelques clics.</p>
+                <a href="{% url 'voiture_list' %}" class="btn-primary-custom">
+                    <i class="fas fa-car-side"></i> Découvrir les voitures
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+<!-- Edit Modal -->
+<div class="edit-modal" id="editModal">
+    <div class="edit-modal-backdrop" id="editModalBackdrop"></div>
+    <div class="edit-modal-dialog">
+        <button class="edit-close-btn" id="editCloseBtn" type="button"><i class="fas fa-times"></i></button>
+        <h3 id="editModalTitle">Modifier la réservation</h3>
+        <p>Vous pouvez changer les dates tant que la réservation est encore en attente.</p>
+
+        <form method="POST" id="editReservationForm">
+            {% csrf_token %}
+            <div class="edit-grid">
+                <div class="edit-field">
+                    <label for="edit_date_debut">Date de début</label>
+                    <input type="date" id="edit_date_debut" name="date_debut" required>
+                </div>
+                <div class="edit-field">
+                    <label for="edit_date_fin">Date de fin</label>
+                    <input type="date" id="edit_date_fin" name="date_fin" required>
+                </div>
+            </div>
+
+            <div class="edit-summary">
+                <div class="edit-summary-row"><span>Prix par jour</span><strong><span id="editPrixJour">0</span> DH</strong></div>
+                <div class="edit-summary-row"><span>Nombre de jours</span><strong><span id="editNombreJours">0</span></strong></div>
+                <div class="edit-summary-row total"><span>Estimation véhicule</span><strong><span id="editMontantTotal">0</span> DH</strong></div>
+            </div>
+
+            <button type="submit" class="save-edit-btn"><i class="fas fa-save"></i> Enregistrer</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const editModal = document.getElementById('editModal');
+    const editModalBackdrop = document.getElementById('editModalBackdrop');
+    const editCloseBtn = document.getElementById('editCloseBtn');
+    const editReservationForm = document.getElementById('editReservationForm');
+    const editModalTitle = document.getElementById('editModalTitle');
+    const editDateDebut = document.getElementById('edit_date_debut');
+    const editDateFin = document.getElementById('edit_date_fin');
+    const editPrixJour = document.getElementById('editPrixJour');
+    const editNombreJours = document.getElementById('editNombreJours');
+    const editMontantTotal = document.getElementById('editMontantTotal');
+
+    let currentPricePerDay = 0;
+
+    function openEditModal() { editModal.classList.add('active'); document.body.style.overflow = 'hidden'; }
+    function closeEditModal() { editModal.classList.remove('active'); document.body.style.overflow = ''; }
+
+    function calculateEditTotal() {
+        if (!editDateDebut.value || !editDateFin.value) return;
+        const d1 = new Date(editDateDebut.value);
+        const d2 = new Date(editDateFin.value);
+        if (d2 <= d1) { editNombreJours.textContent = '0'; editMontantTotal.textContent = '0'; return; }
+        const jours = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+        editNombreJours.textContent = jours;
+        editMontantTotal.textContent = Math.round(jours * currentPricePerDay);
+    }
+
+    document.querySelectorAll('.open-edit-modal').forEach(btn => {
+        btn.addEventListener('click', function () {
+            currentPricePerDay = parseFloat(this.dataset.price || '0');
+            editModalTitle.textContent = 'Modifier — ' + this.dataset.carName;
+            editReservationForm.action = `/reservations/modifier/${this.dataset.reservationId}/`;
+            editDateDebut.value = this.dataset.dateDebut;
+            editDateFin.value = this.dataset.dateFin;
+            editDateDebut.min = new Date().toISOString().split('T')[0];
+            editDateFin.min = this.dataset.dateDebut;
+            editPrixJour.textContent = Math.round(currentPricePerDay);
+            calculateEditTotal();
+            openEditModal();
+        });
+    });
+
+    editDateDebut?.addEventListener('change', () => {
+        editDateFin.min = editDateDebut.value;
+        if (editDateFin.value && editDateFin.value <= editDateDebut.value) editDateFin.value = '';
+        calculateEditTotal();
+    });
+    editDateFin?.addEventListener('change', calculateEditTotal);
+    editCloseBtn?.addEventListener('click', closeEditModal);
+    editModalBackdrop?.addEventListener('click', closeEditModal);
+
+    // SweetAlert2 cancel confirmation (zero native window.confirm)
+    document.querySelectorAll('.swal-cancel-reservation').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const form = this.closest('form');
+            Swal.fire({
+                title: 'Annuler cette réservation ?',
+                text: 'Cette demande passera au statut Annulée.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Oui, annuler',
+                cancelButtonText: 'Conserver',
+            }).then(result => {
+                if (result.isConfirmed) form.submit();
+            });
+        });
+    });
+</script>
+
+{% endblock %}

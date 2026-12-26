@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Accès refusé (403) | CarRent{% endblock %}
+{% block content %}
+<section class="error-page-shell">
+    <div class="error-card">
+        <div class="error-code">403</div>
+        <h1 style="margin: 0 0 10px; font-size: 24px; font-weight: 800;">Accès non autorisé</h1>
+        <p style="color: #64748b; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
+            Vous ne disposez pas des droits nécessaires pour accéder à cette ressource.
+        </p>
+        <a href="{% url 'accueil' %}" class="btn btn-primary">Retour à l'accueil</a>
+    </div>
+</section>
+{% endblock %}

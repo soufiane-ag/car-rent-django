@@ -1,0 +1,141 @@
+/* ============================================
+   VEHICLES LIST PAGE STYLES
+   ============================================ */
+
+/* ---------- PAGE HEADER ---------- */
+.vehicles-page-header {
+    background: linear-gradient(135deg, #0a0f1a 0%, #0f1a2e 50%, #142840 100%);
+    padding: 60px 0 40px;
+    color: var(--white);
+    text-align: center;
+}
+
+.vehicles-page-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.vehicles-page-header p {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- FLEET SECTION (for home page fleet) ---------- */
+.fleet-section {
+    padding: 64px 0;
+}
+
+.fleet-search-bar {
+    background: var(--white);
+    border: 1px solid #e5edf7;
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin: 28px 0 34px;
+    box-shadow: var(--shadow-sm);
+}
+
+.fleet-search-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    color: #162033;
+    margin-bottom: 16px;
+}
+
+.fleet-search-controls {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 14px;
+    align-items: center;
+}
+
+.fleet-search-input,
+.fleet-search-select {
+    position: relative;
+}
+
+.fleet-search-input i,
+.fleet-search-select i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+    z-index: 2;
+}
+
+.fleet-search-input input,
+.fleet-search-select select {
+    width: 100%;
+    height: 54px;
+    border-radius: 16px;
+    border: 1px solid #dbe5f0;
+    background: var(--white);
+    padding: 0 16px 0 46px;
+    font-size: 14px;
+    outline: none;
+}
+
+.fleet-search-select select {
+    appearance: none;
+}
+
+.fleet-no-results {
+    text-align: center;
+    padding: 30px 20px;
+    border-radius: var(--radius-lg);
+    background: #f8fbff;
+    border: 1px dashed #cbd5e1;
+    color: var(--gray-600);
+    margin-top: 24px;
+}
+
+.fleet-no-results i {
+    font-size: 30px;
+    margin-bottom: 12px;
+    color: var(--primary);
+}
+
+.hidden-car {
+    display: none !important;
+}
+
+/* ---------- EMPTY STATE ---------- */
+.vehicles-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+}
+
+.vehicles-empty-state i {
+    font-size: 64px;
+    color: var(--gray-300);
+    margin-bottom: 20px;
+}
+
+.vehicles-empty-state h3 {
+    margin-bottom: 10px;
+}
+
+.vehicles-empty-state p {
+    color: var(--gray-600);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1100px) {
+    .fleet-search-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .fleet-search-controls {
+        grid-template-columns: 1fr;
+    }
+    
+    .vehicles-page-header h1 {
+        font-size: 1.75rem;
+    }
+}
+

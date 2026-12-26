@@ -1,0 +1,490 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block title %}{{ car.marque }} {{ car.nom }} | CarRent{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .vehicle-detail-page {
+        background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 30%), #f8fafc;
+        min-height: 100vh;
+        padding: 28px 0 64px;
+    }
+    .vehicle-detail-container { width: min(1200px, calc(100% - 32px)); margin: 0 auto; }
+    .vehicle-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .vehicle-back-link {
+        display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+        background: #fff; color: #334155; text-decoration: none; font-weight: 700; font-size: 13px;
+        border: 1px solid #e2e8f0; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .vehicle-back-link:hover { color: #2563eb; border-color: #bfdbfe; }
+    .vehicle-detail-layout { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 24px; align-items: start; }
+    .vehicle-media-card, .vehicle-info-card, .reviews-card {
+        background: #fff; border: 1px solid #e2e8f0; border-radius: 26px;
+        box-shadow: 0 16px 42px rgba(15, 23, 42, 0.07); overflow: hidden;
+    }
+    .vehicle-media-card { position: sticky; top: 88px; }
+    .vehicle-image-box { position: relative; height: 350px; background: linear-gradient(135deg, #0b1120, #1e293b); overflow: hidden; }
+    .vehicle-image-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+    .vehicle-media-card:hover .vehicle-image-box img { transform: scale(1.035); }
+    .no-image { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .no-image i { font-size: 86px; color: #38bdf8; opacity: 0.75; }
+    .promo-badge, .available-badge {
+        position: absolute; top: 16px; padding: 7px 13px; border-radius: 999px; color: #fff;
+        font-size: 11px; font-weight: 800; backdrop-filter: blur(10px);
+    }
+    .promo-badge { left: 16px; background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .available-badge { right: 62px; background: rgba(16, 185, 129, 0.92); }
+    .available-badge.unavail { background: rgba(220, 38, 38, 0.92); }
+    .vehicle-media-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 16px; }
+    .media-stat { padding: 12px 8px; border-radius: 16px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center; }
+    .media-stat i { color: #2563eb; font-size: 15px; margin-bottom: 5px; }
+    .media-stat strong { display: block; color: #0f172a; font-size: 13px; font-weight: 800; }
+    .media-stat span { display: block; color: #64748b; font-size: 11px; font-weight: 600; margin-top: 2px; }
+    .vehicle-info-card { padding: 26px; }
+    .vehicle-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .vehicle-brand-pill {
+        display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
+        background: rgba(37, 99, 235, 0.1); color: #1d4ed8; font-size: 12px; font-weight: 800;
+        text-transform: uppercase; margin-bottom: 8px;
+    }
+    .vehicle-title { margin: 0; font-size: clamp(28px, 4vw, 38px); line-height: 1.08; color: #0f172a; font-weight: 900; }
+    .vehicle-price-box {
+        text-align: right; flex-shrink: 0; background: linear-gradient(135deg, #0b1120, #1e3a8a);
+        color: #fff; border-radius: 20px; padding: 14px 18px; min-width: 148px;
+    }
+    .vehicle-price-old { display: block; font-size: 12px; color: #94a3b8; text-decoration: line-through; font-weight: 700; }
+    .vehicle-price-main { display: block; color: #38bdf8; font-size: 24px; line-height: 1.1; font-weight: 900; }
+    .vehicle-price-period { display: block; color: #cbd5e1; font-size: 11px; font-weight: 600; margin-top: 3px; }
+    .equipments-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .equipment-tag {
+        display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+        background: #eff6ff; color: #1e40af; font-size: 12px; font-weight: 700;
+    }
+    .equipment-tag::before { content: "✓"; color: #10b981; font-weight: 900; }
+    .vehicle-booking-card {
+        margin-top: 20px; padding: 20px; border-radius: 22px; background: #ffffff;
+        border: 1.5px solid #dbeafe; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.08);
+    }
+    .booking-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .booking-field label { display: block; margin-bottom: 6px; color: #334155; font-size: 12px; font-weight: 800; }
+    .booking-field input {
+        width: 100%; padding: 11px 13px; border-radius: 14px; border: 1px solid #cbd5e1;
+        background: #f8fafc; font-family: inherit; font-size: 13px; font-weight: 700; color: #0f172a;
+    }
+    .booking-summary-box {
+        background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px;
+        padding: 14px; margin-bottom: 16px; display: grid; gap: 8px; font-size: 13px;
+    }
+    .booking-summary-line { display: flex; justify-content: space-between; align-items: center; color: #475569; font-weight: 600; }
+    .booking-summary-line.savings { color: #059669; }
+    .booking-summary-line.grand-total {
+        padding-top: 9px; border-top: 1px dashed #cbd5e1; color: #0f172a; font-size: 16px; font-weight: 900;
+    }
+    .booking-summary-line.grand-total strong { color: #2563eb; font-size: 20px; }
+    .booking-error {
+        display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px;
+        background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 800;
+    }
+    .vehicle-rent-btn {
+        width: 100%; border: none; border-radius: 999px; padding: 14px 22px;
+        background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; font-weight: 800;
+        text-decoration: none; display: inline-flex; justify-content: center; align-items: center;
+        gap: 9px; cursor: pointer; font-size: 14px; box-shadow: 0 14px 30px rgba(37, 99, 235, 0.25);
+    }
+    .reviews-card { margin-top: 28px; padding: 26px; }
+    .review-item { padding: 16px; border-radius: 18px; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .star-rating-picker { display: flex; gap: 8px; margin-bottom: 10px; }
+    .star-btn { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 12px; cursor: pointer; font-weight: 800; color: #64748b; }
+    .star-btn.active { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
+    @media (max-width: 1020px) { .vehicle-detail-layout { grid-template-columns: 1fr; } .vehicle-media-card { position: static; } }
+    @media (max-width: 640px) { .vehicle-media-stats, .booking-grid { grid-template-columns: repeat(2, 1fr); } .vehicle-topline { flex-direction: column; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vehicle-detail-page">
+    <div class="vehicle-detail-container">
+        <div class="vehicle-top-bar">
+            <a href="{% url 'voiture_list' %}" class="vehicle-back-link">
+                <i class="fas fa-arrow-left"></i> Retour à la flotte
+            </a>
+            <a href="{% url 'compare_vehicles' %}?ids={{ car.id }}" class="vehicle-back-link">
+                <i class="fas fa-scale-balanced"></i> Comparer ce modèle
+            </a>
+        </div>
+
+        <div class="vehicle-detail-layout">
+            <!-- LEFT: MEDIA & SPECS -->
+            <div class="vehicle-media-card">
+                <div class="vehicle-image-box">
+                    {% if car.image_url %}
+                        <img src="{{ car.image_url }}" alt="{{ car.marque }} {{ car.nom }}">
+                    {% else %}
+                        <div class="no-image"><i class="fas fa-car-side"></i></div>
+                    {% endif %}
+
+                    {% if car.est_promo and car.reduction_promo %}
+                        <div class="promo-badge"><i class="fas fa-bolt"></i> -{{ car.reduction_promo }}%</div>
+                    {% endif %}
+
+                    {% if car.statut_vehicule == 'maintenance' %}
+                        <div class="available-badge unavail"><i class="fas fa-wrench"></i> Maintenance</div>
+                    {% elif car.est_reservable %}
+                        <div class="available-badge">Disponible</div>
+                    {% else %}
+                        <div class="available-badge unavail">Indisponible</div>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                        <form method="POST" action="{% url 'toggle_favorite' car.id %}" style="margin:0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="fav-heart-btn {% if is_favorite %}is-fav{% endif %}" title="Favoris" aria-label="Favoris">
+                                <i class="{% if is_favorite %}fas{% else %}far{% endif %} fa-heart"></i>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <div class="vehicle-media-stats">
+                    <div class="media-stat"><i class="fas fa-calendar-alt"></i><strong>{{ car.annee|default:"-" }}</strong><span>Année</span></div>
+                    <div class="media-stat"><i class="fas fa-gears"></i><strong>{{ car.transmission }}</strong><span>Boîte</span></div>
+                    <div class="media-stat"><i class="fas fa-chair"></i><strong>{{ car.nb_places|default:"-" }}</strong><span>Places</span></div>
+                    <div class="media-stat"><i class="fas fa-gas-pump"></i><strong>{{ car.carburant|default:"-" }}</strong><span>Carburant</span></div>
+                </div>
+            </div>
+
+            <!-- RIGHT: DETAILS & SMART BOOKING -->
+            <div class="vehicle-info-card">
+                <div class="vehicle-topline">
+                    <div>
+                        <div class="vehicle-brand-pill"><i class="fas fa-car-side"></i> {{ car.marque }}</div>
+                        <h1 class="vehicle-title">{{ car.nom }}</h1>
+                        <div style="margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            {% if car.average_rating %}
+                                <span class="rating-pill"><i class="fas fa-star"></i> {{ car.average_rating }}/5 ({{ car.reviews_count }} avis)</span>
+                            {% else %}
+                                <span style="font-size:12px; color:#64748b; font-weight:600;">Nouveau modèle</span>
+                            {% endif %}
+                            {% if car.categorie %}
+                                <span class="pill-badge pill-pay-non_paye">{{ car.categorie|title }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="vehicle-price-box">
+                        {% if car.est_promo and car.reduction_promo %}
+                            <span class="vehicle-price-old">{{ car.prix_par_jour|floatformat:0 }} DH</span>
+                        {% endif %}
+                        <span class="vehicle-price-main">{{ car.prix_final|floatformat:0 }} DH</span>
+                        <span class="vehicle-price-period">par jour TTC</span>
+                    </div>
+                </div>
+
+                <p style="color:#475569; font-size:14px; line-height:1.7; margin:0 0 14px;">
+                    {{ car.description|default:"Véhicule premium entretenu selon les standards CarRent." }}
+                </p>
+
+                {% if car.equipements_list %}
+                    <div style="margin-bottom: 16px;">
+                        <h3 style="margin:0 0 8px; font-size:14px; font-weight:800; color:#0f172a;">Équipements inclus</h3>
+                        <div class="equipments-list">
+                            {% for equip in car.equipements_list|slice:":12" %}
+                                <span class="equipment-tag">{{ equip }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- BOOKING BOX WITH FLATPICKR & EXTRAS -->
+                <div class="vehicle-booking-card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                        <h3 style="margin:0; font-size:17px; font-weight:900; color:#0f172a;">
+                            <i class="fas fa-calendar-check" style="color:#2563eb;"></i> Réserver ce véhicule
+                        </h3>
+                        <span id="calendarStatusBadge" style="font-size:11px; font-weight:700; color:#059669;">
+                            <i class="fas fa-circle-check"></i> Disponibilité en direct
+                        </span>
+                    </div>
+
+                    {% if not car.est_reservable %}
+                        <div style="padding:14px; border-radius:14px; background:#fee2e2; color:#991b1b; font-size:13px; font-weight:700;">
+                            <i class="fas fa-wrench"></i>
+                            {% if car.statut_vehicule == 'maintenance' %}
+                                Ce véhicule est actuellement en maintenance et ne peut pas être réservé en ligne.
+                            {% else %}
+                                Ce véhicule n'est actuellement pas disponible à la réservation.
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <form method="POST" action="{% url 'creer_reservation' car.id %}" id="bookingForm">
+                            {% csrf_token %}
+
+                            <div class="booking-error" id="bookingError">
+                                <i class="fas fa-triangle-exclamation"></i>
+                                <span id="bookingErrorText">La date de fin doit être postérieure à la date de début.</span>
+                            </div>
+
+                            <div class="booking-grid">
+                                <div class="booking-field">
+                                    <label for="date_debut">Date de départ</label>
+                                    <input type="text" id="date_debut" name="date_debut" placeholder="Choisir une date..." autocomplete="off" required>
+                                </div>
+                                <div class="booking-field">
+                                    <label for="date_fin">Date de retour</label>
+                                    <input type="text" id="date_fin" name="date_fin" placeholder="Choisir une date..." autocomplete="off" required>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom:14px;">
+                                <label style="display:block; font-size:12px; font-weight:800; color:#334155; margin-bottom:8px;">
+                                    Options supplémentaires (calculées par jour)
+                                </label>
+                                <div class="extras-grid">
+                                    {% for opt in extras_catalog %}
+                                        <label class="extra-option-card">
+                                            <span style="display:flex; align-items:center; gap:8px;">
+                                                <input type="checkbox" name="extras" value="{{ opt.key }}" class="extra-checkbox" data-price="{{ opt.price_per_day|unlocalize }}">
+                                                <span class="extra-option-label"><i class="fas {{ opt.icon }}" style="color:#2563eb;"></i> {{ opt.label }}</span>
+                                            </span>
+                                            <span class="extra-option-price">+{{ opt.price_per_day|floatformat:0 }} DH/j</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="booking-summary-box">
+                                <div class="booking-summary-line">
+                                    <span>Location (<span id="nombreJours">0</span> jour(s) × {{ car.prix_final|floatformat:0 }} DH)</span>
+                                    <strong id="baseSubtotal">0 DH</strong>
+                                </div>
+                                {% if car.est_promo and car.economie_par_jour > 0 %}
+                                    <div class="booking-summary-line savings">
+                                        <span>Économie promotion (-{{ car.reduction_promo }}%)</span>
+                                        <strong id="promoSavings">-0 DH</strong>
+                                    </div>
+                                {% endif %}
+                                <div class="booking-summary-line">
+                                    <span>Options sélectionnées</span>
+                                    <strong id="extrasSubtotal">0 DH</strong>
+                                </div>
+                                <div class="booking-summary-line grand-total">
+                                    <span>Total estimé</span>
+                                    <strong id="montantTotal">0 DH</strong>
+                                </div>
+                            </div>
+
+                            {% if user.is_authenticated %}
+                                <button type="submit" class="vehicle-rent-btn">
+                                    <i class="fas fa-calendar-check"></i> Confirmer la réservation
+                                </button>
+                            {% else %}
+                                <a href="{% url 'login' %}?next={{ request.path }}" class="vehicle-rent-btn">
+                                    <i class="fas fa-user-lock"></i> Connectez-vous pour réserver
+                                </a>
+                            {% endif %}
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- VERIFIED CUSTOMER REVIEWS -->
+        <section class="reviews-card" id="avis">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+                <div>
+                    <h2 style="margin:0; font-size:22px; font-weight:900; color:#0f172a;">
+                        <i class="fas fa-star" style="color:#f59e0b;"></i> Avis clients vérifiés
+                    </h2>
+                    <p style="margin:4px 0 0; font-size:13px; color:#64748b;">
+                        Uniquement publiés par des clients ayant terminé une location de ce véhicule.
+                    </p>
+                </div>
+                {% if car.average_rating %}
+                    <span class="rating-pill" style="font-size:14px; padding:7px 14px;">
+                        <i class="fas fa-star"></i> {{ car.average_rating }} / 5 • {{ car.reviews_count }} avis
+                    </span>
+                {% endif %}
+            </div>
+
+            {% if eligible_reservation %}
+                <form method="POST" action="{% url 'submit_review' car.id %}" style="background:#f8fafc; border:1px solid #dbeafe; border-radius:18px; padding:18px; margin-bottom:20px;">
+                    {% csrf_token %}
+                    <h4 style="margin:0 0 10px; font-size:15px; font-weight:800;">Évaluez votre location #{{ eligible_reservation.id }}</h4>
+                    <input type="hidden" name="note" id="reviewNoteInput" value="5">
+                    <div class="star-rating-picker" id="starPicker">
+                        {% for n in "12345" %}
+                            <button type="button" class="star-btn {% if forloop.counter == 5 %}active{% endif %}" data-val="{{ forloop.counter }}">
+                                {{ forloop.counter }} ★
+                            </button>
+                        {% endfor %}
+                    </div>
+                    <textarea name="commentaire" rows="3" required placeholder="Partagez votre ressenti sur le confort, la propreté et le service..." style="width:100%; padding:12px; border-radius:12px; border:1px solid #cbd5e1; font-family:inherit; font-size:13px; margin-bottom:10px;"></textarea>
+                    <button type="submit" class="btn btn-primary" style="padding:10px 20px; border-radius:999px; border:none; cursor:pointer;">
+                        <i class="fas fa-paper-plane"></i> Publier mon avis vérifié
+                    </button>
+                </form>
+            {% endif %}
+
+            <div style="display:grid; gap:12px;">
+                {% for rev in reviews %}
+                    <div class="review-item">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                            <div>
+                                <strong style="color:#0f172a;">{{ rev.utilisateur.full_name }}</strong>
+                                <span class="pill-badge pill-license-ok" style="margin-left:6px;"><i class="fas fa-check-circle"></i> Location vérifiée</span>
+                            </div>
+                            <span class="rating-pill"><i class="fas fa-star"></i> {{ rev.note }}/5</span>
+                        </div>
+                        <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.6;">{{ rev.commentaire }}</p>
+                        <small style="display:block; margin-top:6px; color:#94a3b8;">Publié le {{ rev.date_creation|date:"d/m/Y" }}</small>
+                    </div>
+                {% empty %}
+                    <p style="color:#64748b; font-size:13.5px; margin:0;">Aucun avis client vérifié pour le moment sur ce véhicule.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js"></script>
+<script>
+    const prixParJour = parseFloat("{{ car.prix_final|default:0|unlocalize }}");
+    const economieParJour = parseFloat("{{ car.economie_par_jour|default:0|unlocalize }}");
+    const bookedDatesUrl = "{{ booked_dates_url }}";
+
+    const dateDebut = document.getElementById('date_debut');
+    const dateFin = document.getElementById('date_fin');
+    const bookingError = document.getElementById('bookingError');
+    const bookingErrorText = document.getElementById('bookingErrorText');
+    const bookingForm = document.getElementById('bookingForm');
+    const extraCheckboxes = document.querySelectorAll('.extra-checkbox');
+
+    let disabledRanges = [];
+
+    function rangeOverlapsBooked(startStr, endStr) {
+        return disabledRanges.some(r => startStr < r.to && endStr > r.from);
+    }
+
+    function calculerMontant() {
+        if (!dateDebut || !dateFin) return;
+        const debut = dateDebut.value;
+        const fin = dateFin.value;
+        const daysEl = document.getElementById('nombreJours');
+        const baseEl = document.getElementById('baseSubtotal');
+        const extrasEl = document.getElementById('extrasSubtotal');
+        const totalEl = document.getElementById('montantTotal');
+        const savingsEl = document.getElementById('promoSavings');
+
+        if (!debut || !fin) {
+            daysEl.textContent = '0';
+            baseEl.textContent = '0 DH';
+            extrasEl.textContent = '0 DH';
+            totalEl.textContent = '0 DH';
+            if (savingsEl) savingsEl.textContent = '-0 DH';
+            bookingError.style.display = 'none';
+            return;
+        }
+
+        const d1 = new Date(debut + 'T00:00:00');
+        const d2 = new Date(fin + 'T00:00:00');
+        if (d2 <= d1) {
+            bookingErrorText.textContent = "La date de retour doit être postérieure à la date de départ.";
+            bookingError.style.display = 'block';
+            daysEl.textContent = '0';
+            totalEl.textContent = '0 DH';
+            return;
+        }
+
+        if (rangeOverlapsBooked(debut, fin)) {
+            bookingErrorText.textContent = "Votre sélection inclut des dates déjà réservées pour ce véhicule.";
+            bookingError.style.display = 'block';
+            return;
+        }
+
+        bookingError.style.display = 'none';
+        const jours = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+        let dailyExtras = 0;
+        extraCheckboxes.forEach(cb => {
+            if (cb.checked) dailyExtras += parseFloat(cb.dataset.price || '0');
+        });
+
+        const baseTotal = jours * prixParJour;
+        const extrasTotal = jours * dailyExtras;
+        const grandTotal = baseTotal + extrasTotal;
+
+        daysEl.textContent = jours;
+        baseEl.textContent = Math.round(baseTotal).toLocaleString('fr-FR') + ' DH';
+        extrasEl.textContent = Math.round(extrasTotal).toLocaleString('fr-FR') + ' DH';
+        totalEl.textContent = Math.round(grandTotal).toLocaleString('fr-FR') + ' DH';
+        if (savingsEl) {
+            savingsEl.textContent = '-' + Math.round(jours * economieParJour).toLocaleString('fr-FR') + ' DH';
+        }
+    }
+
+    async function initAvailabilityCalendar() {
+        if (!dateDebut || !dateFin) return;
+        try {
+            const resp = await fetch(bookedDatesUrl);
+            if (resp.ok) {
+                const payload = await resp.json();
+                disabledRanges = (payload.booked_ranges || []).map(r => ({ from: r.from, to: r.to }));
+                const badge = document.getElementById('calendarStatusBadge');
+                if (badge && disabledRanges.length > 0) {
+                    badge.innerHTML = `<i class="fas fa-calendar-xmark" style="color:#f59e0b;"></i> ${disabledRanges.length} période(s) déjà réservée(s)`;
+                }
+            }
+        } catch (err) {
+            console.error('Availability fetch error:', err);
+        }
+
+        if (typeof flatpickr !== 'undefined') {
+            const commonCfg = {
+                locale: 'fr',
+                dateFormat: 'Y-m-d',
+                minDate: 'today',
+                disable: disabledRanges,
+            };
+            const endPicker = flatpickr(dateFin, { ...commonCfg, onChange: calculerMontant });
+            flatpickr(dateDebut, {
+                ...commonCfg,
+                onChange: function(selectedDates, dateStr) {
+                    if (dateStr) {
+                        const nextDay = new Date(selectedDates[0].getTime() + 86400000);
+                        endPicker.set('minDate', nextDay);
+                    }
+                    calculerMontant();
+                }
+            });
+        } else {
+            dateDebut.type = 'date';
+            dateFin.type = 'date';
+            dateDebut.addEventListener('change', calculerMontant);
+            dateFin.addEventListener('change', calculerMontant);
+        }
+    }
+
+    extraCheckboxes.forEach(cb => cb.addEventListener('change', calculerMontant));
+
+    bookingForm?.addEventListener('submit', function(e) {
+        if (!dateDebut.value || !dateFin.value || dateFin.value <= dateDebut.value || rangeOverlapsBooked(dateDebut.value, dateFin.value)) {
+            e.preventDefault();
+            calculerMontant();
+        }
+    });
+
+    // Interactive star picker
+    document.querySelectorAll('#starPicker .star-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.getElementById('reviewNoteInput').value = this.dataset.val;
+            document.querySelectorAll('#starPicker .star-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', initAvailabilityCalendar);
+</script>
+{% endblock %}

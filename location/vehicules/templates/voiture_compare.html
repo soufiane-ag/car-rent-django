@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Comparateur de véhicules | CarRent{% endblock %}
+
+{% block content %}
+<section class="vehicles-page-header">
+    <div class="container">
+        <h1>Comparateur de Véhicules</h1>
+        <p>Comparez jusqu'à 3 modèles côte à côte : tarifs, remises, transmission, équipements et avis vérifiés.</p>
+    </div>
+</section>
+
+<section style="padding: 36px 0 70px;">
+    <div class="container">
+        <form method="GET" style="background:#fff; border:1px solid #e2e8f0; border-radius:20px; padding:18px; margin-bottom:24px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+            <div style="flex:1; min-width:220px;">
+                <label style="display:block; font-size:12px; font-weight:800; color:#475569; margin-bottom:6px;">Sélectionner des modèles (Maintenez Ctrl pour choisir 2 ou 3)</label>
+                <select id="compareSelect" multiple size="3" style="width:100%; padding:8px; border-radius:12px; border:1px solid #cbd5e1; font-family:inherit; font-size:13px;">
+                    {% for v in all_cars %}
+                        <option value="{{ v.id }}" {% if v.id in selected_ids %}selected{% endif %}>{{ v.marque }} {{ v.nom }} — {{ v.prix_final|floatformat:0 }} DH/j</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="button" id="applyCompareBtn" class="vehicles-filter-btn" style="height:44px;">
+                <i class="fas fa-scale-balanced"></i> Comparer
+            </button>
+        </form>
+
+        {% if cars %}
+            <div style="overflow-x:auto; background:#fff; border:1px solid #e2e8f0; border-radius:24px; box-shadow:0 16px 40px rgba(15,23,42,0.06);">
+                <table style="width:100%; border-collapse:collapse; min-width:680px;">
+                    <thead>
+                        <tr style="background:#0b1120; color:#fff;">
+                            <th style="padding:18px; text-align:left; width:200px;">Critère</th>
+                            {% for car in cars %}
+                                <th style="padding:18px; text-align:left;">
+                                    <div style="font-size:12px; color:#38bdf8; text-transform:uppercase;">{{ car.marque }}</div>
+                                    <div style="font-size:18px; font-weight:800;">{{ car.nom }}</div>
+                                </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom:1px solid #e2e8f0;">
+                            <td style="padding:14px 18px; font-weight:800; color:#475569;">Aperçu</td>
+                            {% for car in cars %}
+                                <td style="padding:14px 18px;">
+                                    {% if car.image_url %}
+                                        <img src="{{ car.image_url }}" alt="{{ car.nom }}" style="width:180px; height:110px; object-fit:cover; border-radius:14px;">
+                                    {% else %}
+                                        <div style="width:180px; height:110px; border-radius:14px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; color:#2563eb; font-size:32px;"><i class="fas fa-car-side"></i></div>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        <tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+                            <td style="padding:14px 18px; font-weight:800; color:#475569;">Tarif / jour</td>
+                            {% for car in cars %}
+                                <td style="padding:14px 18px;">
+                                    <strong style="font-size:18px; color:#2563eb;">{{ car.prix_final|floatformat:0 }} DH</strong>
+                                    {% if car.est_promo and car.reduction_promo %}
+                                        <span style="margin-left:6px; font-size:12px; text-decoration:line-through; color:#94a3b8;">{{ car.prix_par_jour|floatformat:0 }} DH</span>
+                                        <span class="pill-badge pill-pay-acompte" style="margin-left:4px;">-{{ car.reduction_promo }}%</span>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        <tr style="border-bottom:1px solid #e2e8f0;">
+                            <td style="padding:14px 18px; font-weight:800; color:#475569;">Note moyenne</td>
+                            {% for car in cars %}
+                                <td style="padding:14px 18px;">
+                                    {% if car.average_rating %}
+                                        <span class="rating-pill"><i class="fas fa-star"></i> {{ car.average_rating }}/5 ({{ car.reviews_count }})</span>
+                                    {% else %}—{% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        <tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+                            <td style="padding:14px 18px; font-weight:800; color:#475569;">Catégorie / Année</td>
+                            {% for car in cars %}
+                                <td style="padding:14px 18px;">{{ car.categorie|default:"-"|title }} • {{ car.annee|default:"-" }}</td>
+                            {% endfor %}
+                        </tr>
+                        <tr style="border-bottom:1px solid #e2e8f0;">
+                            <td style="padding:14px 18px; font-weight:800; color:#475569;">Carburant / Boîte</td>
+                            {% for car in cars %}
+                                <td style="padding:14px 18px;">{{ car.carburant|default:"-" }} • {{ car.transmission }}</td>
+                            {% endfor %}
+                        </tr>
+                        <tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+                            <td style="padding:14px 18px; font-weight:800; color:#475569;">Places / Portes</td>
+                            {% for car in cars %}
+                                <td style="padding:14px 18px;">{{ car.nb_places|default:"-" }} places / {{ car.nb_portes|default:"-" }} portes</td>
+                            {% endfor %}
+                        </tr>
+                        <tr style="border-bottom:1px solid #e2e8f0;">
+                            <td style="padding:14px 18px; font-weight:800; color:#475569;">Équipements</td>
+                            {% for car in cars %}
+                                <td style="padding:14px 18px; font-size:12.5px; color:#334155;">{{ car.equipements|default:"Standard" }}</td>
+                            {% endfor %}
+                        </tr>
+                        <tr>
+                            <td style="padding:16px 18px;"></td>
+                            {% for car in cars %}
+                                <td style="padding:16px 18px;">
+                                    <a href="{% url 'voiture_detail' car.id %}" class="vehicle-btn-details" style="display:inline-flex;">Réserver <i class="fas fa-arrow-right"></i></a>
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="vehicles-empty-state">
+                <i class="fas fa-scale-balanced"></i>
+                <h3>Sélectionnez 2 ou 3 véhicules à comparer</h3>
+                <p>Choisissez les modèles dans la liste ci-dessus ou depuis le catalogue.</p>
+                <a href="{% url 'voiture_list' %}" class="btn-primary" style="display:inline-block; margin-top:16px;">Parcourir la flotte</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+    document.getElementById('applyCompareBtn')?.addEventListener('click', () => {
+        const opts = Array.from(document.getElementById('compareSelect').selectedOptions).slice(0, 3).map(o => o.value);
+        if (opts.length > 0) {
+            window.location.href = "{% url 'compare_vehicles' %}?ids=" + opts.join(',');
+        }
+    });
+</script>
+{% endblock %}

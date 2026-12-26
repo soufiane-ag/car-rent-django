@@ -1,0 +1,601 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon profil | CarRental{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/profile.css' %}">
+
+<style>
+    .profile-page {
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.08), transparent 28%),
+            #f8fafc;
+        padding: 42px 0 70px;
+    }
+
+    .profile-wrapper {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+    }
+
+    .profile-hero {
+        background: linear-gradient(135deg, #0f172a, #1d4ed8);
+        color: white;
+        border-radius: 30px;
+        padding: 32px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-hero::before {
+        content: "";
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        top: -140px;
+        right: -80px;
+    }
+
+    .profile-hero::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(34, 197, 94, 0.18);
+        bottom: -110px;
+        left: 18%;
+    }
+
+    .profile-hero-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+    }
+
+    .profile-main-user {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .profile-avatar-large {
+        width: 82px;
+        height: 82px;
+        border-radius: 26px;
+        background: rgba(255, 255, 255, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+        font-weight: 950;
+        color: white;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+        flex-shrink: 0;
+    }
+
+    .profile-identity h1 {
+        margin: 0 0 8px;
+        font-size: clamp(26px, 4vw, 40px);
+        font-weight: 950;
+        letter-spacing: -0.8px;
+    }
+
+    .profile-identity p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.6;
+    }
+
+    .profile-status-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-end;
+    }
+
+    .profile-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 900;
+        backdrop-filter: blur(12px);
+    }
+
+    .profile-status-verified {
+        background: rgba(22, 163, 74, 0.20);
+        color: #dcfce7;
+        border: 1px solid rgba(187, 247, 208, 0.25);
+    }
+
+    .profile-status-pending {
+        background: rgba(245, 158, 11, 0.20);
+        color: #fef3c7;
+        border: 1px solid rgba(253, 230, 138, 0.25);
+    }
+
+    .profile-role-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        font-size: 13px;
+        font-weight: 900;
+    }
+
+    .profile-layout {
+        display: grid;
+        grid-template-columns: 0.75fr 1.25fr;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .profile-side-card,
+    .profile-content-card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid #e2e8f0;
+        border-radius: 28px;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+    }
+
+    .profile-side-card {
+        padding: 22px;
+        position: sticky;
+        top: 90px;
+    }
+
+    .profile-quick-title {
+        margin: 0 0 16px;
+        font-size: 18px;
+        font-weight: 950;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .profile-quick-title i {
+        color: #2563eb;
+    }
+
+    .profile-stat-grid {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .profile-stat-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 15px;
+        border-radius: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+
+    .profile-stat-card span {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .profile-stat-card strong {
+        color: #0f172a;
+        font-size: 18px;
+        font-weight: 950;
+    }
+
+    .profile-actions {
+        display: grid;
+        gap: 11px;
+        margin-top: 4px;
+    }
+
+    .profile-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        padding: 13px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 950;
+        transition: all 0.25s ease;
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        box-shadow: 0 16px 32px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-reservations {
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-admin {
+        background: linear-gradient(135deg, #0f172a, #334155);
+        color: white;
+    }
+
+    .profile-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 34px rgba(15, 23, 42, 0.12);
+    }
+
+    .profile-content-card {
+        padding: 24px;
+    }
+
+    .info-section {
+        padding: 20px;
+        border-radius: 24px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 18px;
+    }
+
+    .info-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-section h3 {
+        margin: 0 0 16px;
+        color: #0f172a;
+        font-size: 18px;
+        font-weight: 950;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-section h3 i {
+        width: 38px;
+        height: 38px;
+        border-radius: 14px;
+        background: rgba(37, 99, 235, 0.10);
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .info-item {
+        padding: 14px;
+        border-radius: 18px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        min-height: 76px;
+    }
+
+    .info-label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 7px;
+    }
+
+    .info-value {
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 850;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .status-verified {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    @media (max-width: 1000px) {
+        .profile-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-side-card {
+            position: static;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .profile-page {
+            padding: 28px 0 55px;
+        }
+
+        .profile-wrapper {
+            width: min(100% - 22px, 1180px);
+        }
+
+        .profile-hero {
+            padding: 24px;
+            border-radius: 24px;
+        }
+
+        .profile-main-user {
+            align-items: flex-start;
+        }
+
+        .profile-avatar-large {
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            font-size: 28px;
+        }
+
+        .profile-status-box {
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-content-card {
+            padding: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+    <div class="profile-wrapper">
+
+        <!-- HERO PROFILE -->
+        <section class="profile-hero">
+            <div class="profile-hero-content">
+
+                <div class="profile-main-user">
+                    <div class="profile-avatar-large">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+
+                    <div class="profile-identity">
+                        <h1>{{ user.get_full_name|default:user.username }}</h1>
+                        <p>
+                            @{{ user.username }}
+                            • Membre depuis {{ user.date_joined|date:"F Y" }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="profile-status-box">
+                    {% if user.permis_valide %}
+                        <div class="profile-status-pill profile-status-verified">
+                            <i class="fas fa-circle-check"></i>
+                            Permis vérifié
+                        </div>
+                    {% else %}
+                        <div class="profile-status-pill profile-status-pending">
+                            <i class="fas fa-clock"></i>
+                            Permis en attente
+                        </div>
+                    {% endif %}
+
+                    {% if user.is_staff or user.is_superuser %}
+                        <div class="profile-role-pill">
+                            <i class="fas fa-user-shield"></i>
+                            Administrateur
+                        </div>
+                    {% else %}
+                        <div class="profile-role-pill">
+                            <i class="fas fa-user"></i>
+                            Client CarRental
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </section>
+
+        <div class="profile-layout">
+
+            <!-- LEFT SUMMARY -->
+            <aside class="profile-side-card">
+                <h3 class="profile-quick-title">
+                    <i class="fas fa-chart-line"></i>
+                    Résumé du compte
+                </h3>
+
+                <div class="profile-stat-grid">
+                    <div class="profile-stat-card">
+                        <span>Réservations</span>
+                        <strong>{{ user.reservations.count }}</strong>
+                    </div>
+
+                    <div class="profile-stat-card">
+                        <span>Membre depuis</span>
+                        <strong>{{ user.date_joined|date:"Y" }}</strong>
+                    </div>
+
+                    <div class="profile-stat-card">
+                        <span>Pays</span>
+                        <strong>{{ user.pays|default:"Maroc" }}</strong>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <a href="{% url 'update_profile' %}" class="profile-action-btn btn-edit">
+                        <i class="fas fa-edit"></i>
+                        Modifier mon profil
+                    </a>
+
+                    <a href="{% url 'mes_reservations' %}" class="profile-action-btn btn-reservations">
+                        <i class="fas fa-calendar-check"></i>
+                        Mes réservations
+                    </a>
+
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'admin_dashboard' %}" class="profile-action-btn btn-admin">
+                            <i class="fas fa-chart-line"></i>
+                            Administration
+                        </a>
+                    {% endif %}
+                </div>
+            </aside>
+
+            <!-- RIGHT DETAILS -->
+            <main class="profile-content-card">
+
+                <!-- Informations personnelles -->
+                <section class="info-section">
+                    <h3>
+                        <i class="fas fa-user-circle"></i>
+                        Informations personnelles
+                    </h3>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Nom complet</div>
+                            <div class="info-value">{{ user.get_full_name|default:"Non renseigné" }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Nom d'utilisateur</div>
+                            <div class="info-value">{{ user.username }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Email</div>
+                            <div class="info-value">{{ user.email|default:"Non renseigné" }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Date de naissance</div>
+                            <div class="info-value">{{ user.date_naissance|date:"d/m/Y"|default:"Non renseignée" }}</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Coordonnées -->
+                <section class="info-section">
+                    <h3>
+                        <i class="fas fa-map-marker-alt"></i>
+                        Coordonnées
+                    </h3>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Téléphone</div>
+                            <div class="info-value">{{ user.telephone|default:"Non renseigné" }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Ville</div>
+                            <div class="info-value">{{ user.ville|default:"Non renseignée" }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Adresse</div>
+                            <div class="info-value">{{ user.adresse|default:"Non renseignée" }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Code postal</div>
+                            <div class="info-value">{{ user.code_postal|default:"Non renseigné" }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Pays</div>
+                            <div class="info-value">{{ user.pays|default:"Maroc" }}</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Permis de conduire -->
+                <section class="info-section">
+                    <h3>
+                        <i class="fas fa-id-card"></i>
+                        Permis de conduire
+                    </h3>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Numéro de permis</div>
+                            <div class="info-value">{{ user.numero_permis|default:"Non renseigné" }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Date de validité</div>
+                            <div class="info-value">{{ user.date_validite_permis|date:"d/m/Y"|default:"Non renseignée" }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">Statut</div>
+                            <div class="info-value">
+                                {% if user.permis_valide %}
+                                    <span class="status-badge status-verified">
+                                        <i class="fas fa-check-circle"></i>
+                                        Vérifié
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-pending">
+                                        <i class="fas fa-clock"></i>
+                                        En attente de vérification
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

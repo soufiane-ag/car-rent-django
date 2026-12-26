@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin | CarRent Fleet{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="admin-body">
+
+<div class="admin-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-car"></i>
+                <span>CAR<span class="accent">RENT</span></span>
+            </div>
+            <div class="sidebar-subtitle">Fleet Console</div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Navigation administration">
+            <a href="{% url 'admin_dashboard' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'admin_manage_reservations' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'admin_manage_reservations' %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i>
+                <span>Réservations</span>
+            </a>
+
+            <a href="{% url 'admin_vehicles_list' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'admin_vehicles_list' or request.resolver_match.url_name == 'admin_vehicle_add' or request.resolver_match.url_name == 'admin_vehicle_edit' %}active{% endif %}">
+                <i class="fas fa-car-side"></i>
+                <span>Flotte Véhicules</span>
+            </a>
+
+            <a href="{% url 'admin_users_list' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'admin_users_list' %}active{% endif %}">
+                <i class="fas fa-users"></i>
+                <span>Utilisateurs & Permis</span>
+            </a>
+
+            <a href="{% url 'admin_messages' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'admin_messages' %}active{% endif %}">
+                <i class="fas fa-envelope"></i>
+                <span>Messages</span>
+                {% if unread_count > 0 %}
+                    <span class="badge">{{ unread_count }}</span>
+                {% endif %}
+            </a>
+
+            <hr class="sidebar-divider">
+
+            <a href="{% url 'accueil' %}" class="sidebar-link">
+                <i class="fas fa-globe"></i>
+                <span>Voir le site public</span>
+            </a>
+
+            <form method="POST" action="{% url 'logout_view' %}" class="sidebar-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-link logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </form>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <div class="admin-topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Basculer la barre latérale">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-title">
+                    {% block page_title %}Fleet Administration{% endblock %}
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="admin-user">
+                    <i class="fas fa-user-shield"></i>
+                    <span>{{ user.username }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if messages %}
+            <div class="admin-messages">
+                {% for message in messages %}
+                    <div class="admin-message {{ message.tags }}">
+                        <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}triangle-exclamation{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="admin-content">
+            {% block content %}{% endblock %}
+        </div>
+
+    </main>
+</div>
+
+<script>
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const adminWrapper = document.querySelector('.admin-wrapper');
+    const isSidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+
+    if (isSidebarCollapsed && adminWrapper && window.innerWidth > 992) {
+        adminWrapper.classList.add('sidebar-collapsed');
+    }
+
+    if (sidebarToggle && adminWrapper) {
+        sidebarToggle.addEventListener('click', function () {
+            adminWrapper.classList.toggle('sidebar-collapsed');
+            if (window.innerWidth > 992) {
+                localStorage.setItem('sidebarCollapsed', adminWrapper.classList.contains('sidebar-collapsed'));
+            }
+        });
+    }
+
+    setTimeout(function () {
+        document.querySelectorAll('.admin-message').forEach(function (message) {
+            message.style.opacity = '0';
+            message.style.transition = 'opacity 0.3s ease';
+            setTimeout(function () { message.remove(); }, 300);
+        });
+    }, 5500);
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

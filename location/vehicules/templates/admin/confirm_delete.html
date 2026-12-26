@@ -1,0 +1,352 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}Supprimer un véhicule | CarRent Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-vehicle-page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 28px 24px 40px;
+    }
+
+    .delete-hero {
+        background: linear-gradient(135deg, #991b1b, #dc2626);
+        color: white;
+        border-radius: 26px;
+        padding: 30px;
+        margin-bottom: 26px;
+        box-shadow: 0 18px 40px rgba(220, 38, 38, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 22px;
+        flex-wrap: wrap;
+    }
+
+    .delete-hero-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .delete-hero-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .delete-hero h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 900;
+    }
+
+    .delete-hero p {
+        margin: 7px 0 0;
+        opacity: 0.88;
+        font-size: 15px;
+    }
+
+    .back-btn {
+        background: white;
+        color: #991b1b;
+        padding: 11px 20px;
+        border-radius: 40px;
+        text-decoration: none;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .back-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .delete-card {
+        background: white;
+        border-radius: 26px;
+        padding: 34px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--gray-200);
+        text-align: center;
+    }
+
+    .warning-circle {
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        background: #fee2e2;
+        color: #dc2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
+        margin: 0 auto 22px;
+        box-shadow: 0 0 0 10px rgba(220, 38, 38, 0.06);
+        animation: warningPulse 1.8s infinite;
+    }
+
+    @keyframes warningPulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.22);
+        }
+
+        70% {
+            box-shadow: 0 0 0 14px rgba(220, 38, 38, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+        }
+    }
+
+    .delete-card h2 {
+        margin: 0 0 12px;
+        font-size: 26px;
+        font-weight: 900;
+        color: var(--dark);
+    }
+
+    .delete-card .warning-text {
+        color: var(--gray-600);
+        line-height: 1.7;
+        margin: 0 auto 26px;
+        max-width: 580px;
+        font-size: 15px;
+    }
+
+    .vehicle-summary {
+        background: var(--gray-100);
+        border: 1px solid var(--gray-200);
+        border-radius: 22px;
+        padding: 22px;
+        margin: 0 auto 28px;
+        max-width: 560px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        text-align: left;
+    }
+
+    .vehicle-summary-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        background: white;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .vehicle-summary h3 {
+        margin: 0;
+        color: var(--dark);
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+    .vehicle-summary p {
+        margin: 6px 0 0;
+        color: var(--gray-600);
+        font-size: 14px;
+    }
+
+    .danger-note {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+        border-radius: 18px;
+        padding: 15px 18px;
+        margin: 0 auto 28px;
+        max-width: 560px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .danger-note i {
+        margin-top: 3px;
+        font-size: 16px;
+    }
+
+    .delete-actions {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-delete-confirm,
+    .btn-cancel-delete {
+        padding: 13px 28px;
+        border-radius: 40px;
+        font-weight: 800;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        font-size: 14px;
+        min-width: 190px;
+    }
+
+    .btn-delete-confirm {
+        background: linear-gradient(135deg, #dc2626, #991b1b);
+        color: white;
+        box-shadow: 0 12px 26px rgba(220, 38, 38, 0.22);
+    }
+
+    .btn-cancel-delete {
+        background: white;
+        color: var(--dark-soft);
+        border: 1px solid var(--gray-200);
+    }
+
+    .btn-delete-confirm:hover,
+    .btn-cancel-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 720px) {
+        .delete-vehicle-page {
+            padding: 20px 16px 30px;
+        }
+
+        .delete-hero {
+            padding: 24px;
+        }
+
+        .delete-hero-left {
+            align-items: flex-start;
+        }
+
+        .delete-hero h1 {
+            font-size: 24px;
+        }
+
+        .vehicle-summary {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .danger-note {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .btn-delete-confirm,
+        .btn-cancel-delete {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="delete-vehicle-page">
+
+    <section class="delete-hero">
+        <div class="delete-hero-left">
+            <div class="delete-hero-icon">
+                <i class="fas fa-triangle-exclamation"></i>
+            </div>
+
+            <div>
+                <h1>Supprimer le véhicule</h1>
+                <p>Cette action est définitive. Vérifiez bien le véhicule avant de confirmer.</p>
+            </div>
+        </div>
+
+        <a href="{% url 'admin_vehicles_list' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Retour aux véhicules
+        </a>
+    </section>
+
+    <div class="delete-card">
+        <div class="warning-circle">
+            <i class="fas fa-trash"></i>
+        </div>
+
+        <h2>Confirmer la suppression</h2>
+
+        <p class="warning-text">
+            Vous êtes sur le point de supprimer ce véhicule de la plateforme.
+            Une fois supprimé, il ne sera plus visible dans la liste des véhicules.
+        </p>
+
+        <div class="vehicle-summary">
+            <div class="vehicle-summary-icon">
+                <i class="fas fa-car-side"></i>
+            </div>
+
+            <div>
+                <h3>{{ vehicle.marque }} {{ vehicle.nom }}</h3>
+                <p>
+                    {% if vehicle.categorie %}
+                        Catégorie : {{ vehicle.categorie }}
+                    {% else %}
+                        Catégorie non renseignée
+                    {% endif %}
+
+                    {% if vehicle.prix_par_jour %}
+                        — {{ vehicle.prix_par_jour }} DH / jour
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="danger-note">
+            <i class="fas fa-circle-exclamation"></i>
+            <div>
+                <strong>Attention :</strong>
+                cette opération ne peut pas être annulée depuis cette interface.
+                Si ce véhicule est lié à des réservations, vérifiez les données avant de continuer.
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="delete-actions">
+                <a href="{% url 'admin_vehicles_list' %}" class="btn-cancel-delete">
+                    <i class="fas fa-xmark"></i>
+                    Annuler
+                </a>
+
+                <button type="submit" class="btn-delete-confirm">
+                    <i class="fas fa-trash"></i>
+                    Oui, supprimer
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

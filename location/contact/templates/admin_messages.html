@@ -1,0 +1,358 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}Messages reçus | Administration{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-messages-container {
+        max-width: 1400px;
+        margin: 40px auto;
+        padding: 0 24px;
+    }
+    
+    .admin-header {
+        background: var(--gradient-primary);
+        border-radius: var(--radius-xl);
+        padding: 32px;
+        color: white;
+        margin-bottom: 32px;
+    }
+    
+    .admin-header h1 {
+        font-size: 32px;
+        margin-bottom: 8px;
+    }
+    
+    .stats-badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.2);
+        padding: 6px 12px;
+        border-radius: var(--radius-full);
+        font-size: 13px;
+        margin-top: 12px;
+    }
+    
+    .filters-bar {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 16px 20px;
+        margin-bottom: 24px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-btn {
+        padding: 8px 16px;
+        border-radius: var(--radius-full);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+    
+    .filter-btn.active {
+        background: var(--primary);
+        color: white;
+    }
+    
+    .filter-btn.inactive {
+        background: var(--gray-100);
+        color: var(--gray-600);
+    }
+    
+    .messages-table {
+        background: white;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    th, td {
+        padding: 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    th {
+        background: var(--gray-100);
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--gray-600);
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        font-size: 11px;
+        font-weight: 700;
+    }
+    
+    .status-non_lu {
+        background: #fef3c7;
+        color: #b45309;
+    }
+    
+    .status-lu {
+        background: #ecfdf3;
+        color: #15803d;
+    }
+    
+    .status-traite {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+    
+    .action-btn {
+        padding: 6px 12px;
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 8px;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-view {
+        background: #eef6ff;
+        color: var(--primary);
+    }
+    
+    .btn-mark {
+        background: #f3f4f6;
+        color: var(--gray-600);
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 24px;
+    }
+    
+    .pagination a, .pagination span {
+        padding: 8px 14px;
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        color: var(--gray-600);
+    }
+    
+    .pagination .current {
+        background: var(--primary);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-messages-container">
+    <div class="admin-header">
+        <h1><i class="fas fa-envelope"></i> Messages reçus</h1>
+        <p>Gérez les messages envoyés via le formulaire de contact</p>
+        <div class="stats-badge">
+            <i class="fas fa-inbox"></i> Total: {{ total_messages }} | 
+            <i class="fas fa-envelope"></i> Non lus: {{ unread_count }}
+        </div>
+    </div>
+    
+    <div class="filters-bar">
+        <a href="?status=" class="filter-btn {% if not status_filter %}active{% else %}inactive{% endif %}">
+            Tous
+        </a>
+        <a href="?status=non_lu" class="filter-btn {% if status_filter == 'non_lu' %}active{% else %}inactive{% endif %}">
+            Non lus
+        </a>
+        <a href="?status=lu" class="filter-btn {% if status_filter == 'lu' %}active{% else %}inactive{% endif %}">
+            Lus
+        </a>
+        <a href="?status=traite" class="filter-btn {% if status_filter == 'traite' %}active{% else %}inactive{% endif %}">
+            Traités
+        </a>
+    </div>
+    
+    <div class="messages-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Sujet</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for msg in contact_messages %}
+                <tr>
+                    <td>{{ msg.id }}</td>
+                    <td>{{ msg.nom }}</td>
+                    <td>{{ msg.email }}</td>
+                    <td>{{ msg.sujet|truncatechars:40 }}</td>
+                    <td>{{ msg.date_envoi|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <span class="status-badge status-{{ msg.status }}">
+                            {{ msg.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                            <button type="button" class="action-btn btn-view" onclick="showMessageDetail({{ msg.id }})">
+                                <i class="fas fa-eye"></i> Voir
+                            </button>
+                            {% if msg.status == 'non_lu' %}
+                                <form method="POST" action="{% url 'admin_message_update_status' msg.id %}" style="margin:0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="lu">
+                                    <button type="submit" class="action-btn btn-mark">
+                                        <i class="fas fa-check"></i> Marquer lu
+                                    </button>
+                                </form>
+                            {% endif %}
+                            {% if msg.status != 'traite' %}
+                                <form method="POST" action="{% url 'admin_message_update_status' msg.id %}" style="margin:0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="traite">
+                                    <button type="submit" class="action-btn" style="background:#e0e7ff; color:#4338ca;">
+                                        <i class="fas fa-check-double"></i> Traité
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <form method="POST" action="{% url 'admin_message_delete' msg.id %}" style="margin:0;" onsubmit="return confirm('Supprimer ce message définitivement ?');">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn" style="background:#fee2e2; color:#b91c1c;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 60px;">
+                        <i class="fas fa-inbox" style="font-size: 48px; color: var(--gray-400);"></i>
+                        <p style="margin-top: 16px;">Aucun message reçu pour le moment.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if contact_messages.has_other_pages %}
+    <div class="pagination">
+        {% if contact_messages.has_previous %}
+            <a href="?page={{ contact_messages.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">← Précédent</a>
+        {% endif %}
+        
+        <span class="current">Page {{ contact_messages.number }} sur {{ contact_messages.paginator.num_pages }}</span>
+        
+        {% if contact_messages.has_next %}
+            <a href="?page={{ contact_messages.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Suivant →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal pour afficher le détail du message -->
+<div id="messageModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:white; max-width:600px; width:90%; border-radius:24px; padding:32px; max-height:80vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 style="margin:0;">Détail du message</h3>
+            <button type="button" onclick="closeModal()" style="background:none; border:none; font-size:28px; cursor:pointer; color:#666;">&times;</button>
+        </div>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<script>
+    const messagesStore = {};
+
+    {% for msg in contact_messages %}
+    messagesStore[{{ msg.id }}] = {
+        nom: "{{ msg.nom|escapejs }}",
+        email: "{{ msg.email|escapejs }}",
+        sujet: "{{ msg.sujet|escapejs }}",
+        message: "{{ msg.message|escapejs }}",
+        date: "{{ msg.date_envoi|date:'d/m/Y H:i'|escapejs }}",
+        status: "{{ msg.get_status_display|escapejs }}"
+    };
+    {% endfor %}
+
+    function createInfoRow(labelText, valueText) {
+        const box = document.createElement('div');
+        box.style.cssText = 'margin-bottom: 16px; padding: 12px; background: #f8fafc; border-radius: 12px;';
+        const strong = document.createElement('strong');
+        strong.style.color = 'var(--accent)';
+        strong.textContent = labelText + ' ';
+        const span = document.createElement('span');
+        span.textContent = valueText;
+        box.appendChild(strong);
+        box.appendChild(span);
+        return box;
+    }
+
+    function showMessageDetail(id) {
+        const msg = messagesStore[id];
+        if (!msg) return;
+
+        const modal = document.getElementById('messageModal');
+        const content = document.getElementById('modalContent');
+        if (!modal || !content) return;
+
+        content.replaceChildren();
+        content.appendChild(createInfoRow('De :', msg.nom + ' (' + msg.email + ')'));
+        content.appendChild(createInfoRow('Sujet :', msg.sujet));
+        content.appendChild(createInfoRow('Date :', msg.date));
+        content.appendChild(createInfoRow('Statut :', msg.status));
+
+        const bodyBox = document.createElement('div');
+        bodyBox.style.cssText = 'background: var(--gray-100); padding: 20px; border-radius: 16px; margin-top: 16px;';
+        const bodyTitle = document.createElement('strong');
+        bodyTitle.style.color = 'var(--accent)';
+        bodyTitle.textContent = 'Message :';
+        const bodyText = document.createElement('div');
+        bodyText.style.cssText = 'margin-top: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;';
+        bodyText.textContent = msg.message;
+
+        bodyBox.appendChild(bodyTitle);
+        bodyBox.appendChild(bodyText);
+        content.appendChild(bodyBox);
+
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('messageModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    window.addEventListener('click', function(event) {
+        const modal = document.getElementById('messageModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+</script>
+
+{% endblock %}

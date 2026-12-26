@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CarRent — Location de Voitures Premium{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="main-header">
+    <div class="container">
+        <a href="{% url 'accueil' %}" class="main-logo">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#carrentGrad)"/>
+                <path d="M9 19L11.5 12.5H20.5L23 19M10 19H22M11.5 19V21M20.5 19V21" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <defs>
+                    <linearGradient id="carrentGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#2563EB"/>
+                        <stop offset="1" stop-color="#0284C7"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <span>CAR<span class="accent">RENT</span></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navigation principale">
+            <a href="{% url 'accueil' %}" class="{% if request.resolver_match.url_name == 'accueil' %}active{% endif %}">Accueil</a>
+            <a href="{% url 'voiture_list' %}" class="{% if request.resolver_match.url_name == 'voiture_list' %}active{% endif %}">Notre Flotte</a>
+            <a href="{% url 'compare_vehicles' %}" class="{% if request.resolver_match.url_name == 'compare_vehicles' %}active{% endif %}">Comparer</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'favorites_list' %}" class="{% if request.resolver_match.url_name == 'favorites_list' %}active{% endif %}"><i class="fas fa-heart" style="font-size:12px;"></i> Favoris</a>
+            {% endif %}
+            <a href="{% url 'contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a>
+        </nav>
+
+        <div class="header-actions">
+            {% if user.is_authenticated %}
+                <div class="profile-menu">
+                    <button class="profile-btn" id="profileBtn" type="button" aria-label="Menu utilisateur">
+                        <div class="profile-avatar">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                        <div class="profile-text">
+                            <span class="profile-name">{{ user.username }}</span>
+                            <span class="profile-sub">{% if user.is_staff %}Staff{% else %}Membre{% endif %}</span>
+                        </div>
+                        <i class="fas fa-chevron-down profile-chevron"></i>
+                    </button>
+
+                    <div class="profile-dropdown" id="profileDropdown">
+                        {% if user.is_staff or user.is_superuser %}
+                            <a href="{% url 'admin_dashboard' %}">
+                                <i class="fas fa-chart-line"></i> Administration
+                            </a>
+                            <a href="{% url 'admin_manage_reservations' %}">
+                                <i class="fas fa-list-check"></i> Réservations
+                            </a>
+                            <a href="{% url 'admin_vehicles_list' %}">
+                                <i class="fas fa-car-side"></i> Flotte véhicules
+                            </a>
+                            <a href="{% url 'admin_messages' %}">
+                                <i class="fas fa-envelope"></i> Messages
+                            </a>
+                        {% else %}
+                            <a href="{% url 'mes_reservations' %}">
+                                <i class="fas fa-calendar-check"></i> Mes réservations
+                            </a>
+                            <a href="{% url 'favorites_list' %}">
+                                <i class="fas fa-heart"></i> Mes favoris
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'profile' %}">
+                            <i class="fas fa-user-circle"></i> Mon profil
+                        </a>
+                        <form method="POST" action="{% url 'logout_view' %}" class="logout-form">
+                            {% csrf_token %}
+                            <button type="submit">
+                                <i class="fas fa-right-from-bracket"></i> Déconnexion
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{% url 'login' %}" class="login-btn">Connexion</a>
+                <a href="{% url 'register' %}" class="signup-btn">Inscription</a>
+            {% endif %}
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Ouvrir le menu mobile">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main>
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+            <div class="auth-message {{ message.tags }}">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}triangle-exclamation{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="main-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <span>CAR<span class="accent">RENT</span></span>
+                </div>
+                <p>Location de véhicules nouvelle génération au Maroc — disponibilité en direct, options sur mesure et contrats PDF instantanés.</p>
+                <div class="footer-social">
+                    <a href="{% url 'contact' %}" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="{% url 'contact' %}" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="{% url 'contact' %}" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Explorer</h4>
+                <ul>
+                    <li><a href="{% url 'accueil' %}">Accueil</a></li>
+                    <li><a href="{% url 'voiture_list' %}">Notre flotte</a></li>
+                    <li><a href="{% url 'compare_vehicles' %}">Comparateur</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Espace client</h4>
+                <ul>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'mes_reservations' %}">Mes réservations</a></li>
+                        <li><a href="{% url 'favorites_list' %}">Mes favoris</a></li>
+                        <li><a href="{% url 'profile' %}">Mon profil</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Connexion</a></li>
+                        <li><a href="{% url 'register' %}">Inscription</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact</h4>
+                <p><i class="fas fa-phone-alt"></i> +212 5 22 123 456</p>
+                <p><i class="fas fa-envelope"></i> contact@carrent.ma</p>
+                <p><i class="fas fa-map-marker-alt"></i> Casablanca, Maroc</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 CarRent — Plateforme de Location Automobile | Tous droits réservés</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{% static 'js/script.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        if (profileBtn && profileDropdown) {
+            profileBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!profileDropdown.contains(e.target) && !profileBtn.contains(e.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+        }
+
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const mainNav = document.querySelector('.main-nav');
+
+        if (mobileBtn && mainNav) {
+            mobileBtn.addEventListener('click', function () {
+                mainNav.classList.toggle('mobile-open');
+            });
+        }
+    });
+
+    setTimeout(function() {
+        const msgs = document.querySelectorAll('.auth-message');
+        msgs.forEach(function(message) {
+            message.style.opacity = '0';
+            message.style.transition = 'opacity 0.3s ease';
+            setTimeout(function() { message.remove(); }, 300);
+        });
+    }, 5500);
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

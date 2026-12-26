@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Page introuvable (404) | CarRent{% endblock %}
+{% block content %}
+<section class="error-page-shell">
+    <div class="error-card">
+        <div class="error-code">404</div>
+        <h1 style="margin: 0 0 10px; font-size: 24px; font-weight: 800;">Page introuvable</h1>
+        <p style="color: #64748b; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">
+            Le véhicule ou la page que vous recherchez n'existe pas ou a été retiré de notre catalogue.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="{% url 'accueil' %}" class="btn btn-primary">Retour à l'accueil</a>
+            <a href="{% url 'voiture_list' %}" class="btn btn-secondary">Voir la flotte</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}Gestion des véhicules | CarRent Admin{% endblock %}
+
+{% block content %}
+
+<div class="admin-manage-container">
+    <section class="admin-manage-hero">
+        <div class="admin-manage-hero-top">
+            <div>
+                <h1>Gestion des véhicules</h1>
+                <p>Ajoutez, modifiez ou supprimez les véhicules de votre flotte.</p>
+            </div>
+            <div class="admin-manage-actions">
+                <a href="{% url 'admin_dashboard' %}" class="btn-light">Dashboard</a>
+                <a href="{% url 'admin_vehicle_add' %}" class="btn-ghost" style="background: #1a4d8c; color: white; padding: 10px 20px; border-radius: 40px; text-decoration: none;">
+                    <i class="fas fa-plus"></i> Ajouter un véhicule
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filtres -->
+    <section class="admin-filters-panel">
+        <form method="GET" class="vehicles-filters-form">
+            <div class="vehicles-filter-group" style="flex: 2;">
+                <label><i class="fas fa-search"></i> Recherche</label>
+                <input type="text" name="q" placeholder="Marque ou modèle..." value="{{ search_q }}">
+            </div>
+            <div class="vehicles-filter-group" style="flex: 1;">
+                <label><i class="fas fa-car-side"></i> Catégorie</label>
+                <select name="categorie">
+                    <option value="">Toutes</option>
+                    <option value="sport" {% if filter_categorie == 'sport' %}selected{% endif %}>Sportive</option>
+                    <option value="suv" {% if filter_categorie == 'suv' %}selected{% endif %}>SUV</option>
+                    <option value="sedan" {% if filter_categorie == 'sedan' %}selected{% endif %}>Berline</option>
+                    <option value="citadine" {% if filter_categorie == 'citadine' %}selected{% endif %}>Citadine</option>
+                </select>
+            </div>
+            <div class="vehicles-filter-group" style="flex: 1;">
+                <label><i class="fas fa-wrench"></i> État flotte</label>
+                <select name="statut_vehicule">
+                    <option value="">Tous</option>
+                    <option value="disponible" {% if filter_statut == 'disponible' %}selected{% endif %}>Disponible</option>
+                    <option value="louee" {% if filter_statut == 'louee' %}selected{% endif %}>Louée</option>
+                    <option value="maintenance" {% if filter_statut == 'maintenance' %}selected{% endif %}>En maintenance</option>
+                </select>
+            </div>
+            <button type="submit" class="vehicles-filter-btn">
+                <i class="fas fa-filter"></i> Filtrer
+            </button>
+            <a href="{% url 'admin_vehicles_list' %}" class="vehicles-reset-btn">
+                <i class="fas fa-redo-alt"></i> Réinitialiser
+            </a>
+        </form>
+    </section>
+
+    <!-- Tableau -->
+    <section class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Image</th>
+                    <th>Marque / Modèle</th>
+                    <th>Prix / jour</th>
+                    <th>Catégorie</th>
+                    <th>Disponible</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vehicle in vehicles %}
+                <tr>
+                    <td>#{{ vehicle.id }}</td>
+                    <td style="width: 60px;">
+                        {% if vehicle.image_url %}
+                            <img src="{{ vehicle.image_url }}" alt="{{ vehicle.nom }}" style="width: 56px; height: 42px; object-fit: cover; border-radius: 10px;">
+                        {% else %}
+                            <i class="fas fa-car" style="font-size: 28px; color: #94a3b8;"></i>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ vehicle.marque }}</strong> {{ vehicle.nom }}<br>
+                        <small style="color:#64748b;">{{ vehicle.transmission }} • {{ vehicle.carburant|default:"-" }}</small>
+                    </td>
+                    <td>
+                        {% if vehicle.est_promo and vehicle.reduction_promo %}
+                            <strong>{{ vehicle.prix_final|floatformat:0 }} DH</strong>
+                            <small style="text-decoration: line-through; color: #94a3b8;">{{ vehicle.prix_par_jour|floatformat:0 }} DH</small>
+                        {% else %}
+                            {{ vehicle.prix_par_jour|floatformat:0 }} DH
+                        {% endif %}
+                    </td>
+                    <td>{{ vehicle.categorie|default:"-" }}</td>
+                    <td>
+                        {% if vehicle.statut_vehicule == 'maintenance' %}
+                            <span class="pill-badge pill-maintenance"><i class="fas fa-wrench"></i> En maintenance</span>
+                        {% elif vehicle.statut_vehicule == 'louee' or not vehicle.disponible %}
+                            <span class="pill-badge pill-pay-acompte">Louée / Indispo</span>
+                        {% else %}
+                            <span class="pill-badge pill-license-ok">Disponible</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'admin_vehicle_edit' vehicle.id %}" class="action-btn btn-details">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                            <a href="{% url 'admin_vehicle_delete' vehicle.id %}" class="action-btn btn-refuse" style="background: #fee2e2; color: #b91c1c;">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 60px;">
+                        <i class="fas fa-car-side" style="font-size: 48px; color: #ccc;"></i>
+                        <p style="margin-top: 16px;">Aucun véhicule trouvé.</p>
+                        <a href="{% url 'admin_vehicle_add' %}" class="btn-primary" style="display: inline-block; margin-top: 16px;">Ajouter un véhicule</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Pagination -->
+    {% if vehicles.has_other_pages %}
+    <div class="vehicles-pagination">
+        {% if vehicles.has_previous %}
+            <a href="?page={{ vehicles.previous_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if filter_categorie %}&categorie={{ filter_categorie }}{% endif %}{% if filter_disponible %}&disponible={{ filter_disponible }}{% endif %}">← Précédent</a>
+        {% endif %}
+        <span class="vehicles-current-page">Page {{ vehicles.number }} / {{ vehicles.paginator.num_pages }}</span>
+        {% if vehicles.has_next %}
+            <a href="?page={{ vehicles.next_page_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if filter_categorie %}&categorie={{ filter_categorie }}{% endif %}{% if filter_disponible %}&disponible={{ filter_disponible }}{% endif %}">Suivant →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

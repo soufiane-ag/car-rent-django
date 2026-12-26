@@ -1,0 +1,86 @@
+/* ============================================
+   PAGINATION
+   ============================================ */
+
+.vehicles-pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 30px;
+    margin-bottom: 50px;
+}
+
+.vehicles-pagination a,
+.vehicles-pagination span {
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--gray-600);
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.vehicles-pagination a:hover {
+    background: var(--gray-100);
+}
+
+.vehicles-pagination .vehicles-current-page {
+    background: var(--primary);
+    color: var(--white);
+}
+
+/* Pagination wrapper */
+.pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 48px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white);
+    padding: 8px 16px;
+    border-radius: 60px;
+    box-shadow: var(--shadow-sm);
+}
+
+.page-nav {
+    padding: 8px 16px;
+    text-decoration: none;
+    color: var(--gray-600);
+    font-weight: 500;
+    font-size: 14px;
+    border-radius: 40px;
+    transition: all 0.2s;
+}
+
+.page-nav:hover {
+    background: var(--gray-100);
+}
+
+.page-numbers {
+    display: flex;
+    gap: 4px;
+}
+
+.page-numbers a,
+.current-page {
+    padding: 8px 14px;
+    text-decoration: none;
+    color: var(--gray-600);
+    border-radius: 40px;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.page-numbers a:hover {
+    background: var(--gray-100);
+}
+
+.current-page {
+    background: var(--primary);
+    color: var(--white);
+}

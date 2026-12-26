@@ -1,0 +1,245 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}Gestion des réservations | CarRent Admin{% endblock %}
+{% block page_title %}Gestion des Réservations{% endblock %}
+
+{% block content %}
+<div class="admin-manage-container">
+    <section class="admin-manage-hero">
+        <div class="admin-manage-hero-top">
+            <div>
+                <h1>Gestion des réservations</h1>
+                <p>Validez les demandes, vérifiez les permis de conduire, suivez les paiements et exportez en CSV ou PDF.</p>
+            </div>
+            <div class="admin-manage-actions">
+                <a href="{% url 'admin_export_reservations_csv' %}?q={{ current_q }}&user={{ current_user }}&status={{ current_status }}&payment={{ current_payment }}&date_from={{ current_date_from }}&date_to={{ current_date_to }}" class="btn-light">
+                    <i class="fas fa-file-csv"></i> Exporter CSV
+                </a>
+                <button type="button" class="btn-ghost" id="openHistoryBtn">
+                    <i class="fas fa-history"></i> Historique validations
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="admin-filters-panel">
+        <form method="GET" class="admin-filters-grid">
+            <div class="admin-filter-field">
+                <label><i class="fas fa-search"></i> Véhicule</label>
+                <input type="text" name="q" placeholder="Voiture ou marque..." value="{{ current_q }}">
+            </div>
+
+            <div class="admin-filter-field">
+                <label><i class="fas fa-user"></i> Client</label>
+                <input type="text" name="user" placeholder="Nom ou email..." value="{{ current_user }}">
+            </div>
+
+            <div class="admin-filter-field">
+                <label><i class="fas fa-tag"></i> Statut</label>
+                <select name="status">
+                    <option value="">Tous</option>
+                    <option value="en_attente" {% if current_status == 'en_attente' %}selected{% endif %}>En attente</option>
+                    <option value="confirmee" {% if current_status == 'confirmee' %}selected{% endif %}>Confirmée</option>
+                    <option value="refusee" {% if current_status == 'refusee' %}selected{% endif %}>Refusée</option>
+                    <option value="annulee" {% if current_status == 'annulee' %}selected{% endif %}>Annulée</option>
+                    <option value="terminee" {% if current_status == 'terminee' %}selected{% endif %}>Terminée</option>
+                </select>
+            </div>
+
+            <div class="admin-filter-field">
+                <label><i class="fas fa-credit-card"></i> Paiement</label>
+                <select name="payment">
+                    <option value="">Tous</option>
+                    <option value="non_paye" {% if current_payment == 'non_paye' %}selected{% endif %}>Non payé</option>
+                    <option value="acompte" {% if current_payment == 'acompte' %}selected{% endif %}>Acompte versé</option>
+                    <option value="paye" {% if current_payment == 'paye' %}selected{% endif %}>Payé</option>
+                </select>
+            </div>
+
+            <div class="admin-filter-field">
+                <label><i class="fas fa-calendar"></i> Date début</label>
+                <input type="date" name="date_from" value="{{ current_date_from }}">
+            </div>
+
+            <div class="admin-filter-field">
+                <label><i class="fas fa-calendar"></i> Date fin</label>
+                <input type="date" name="date_to" value="{{ current_date_to }}">
+            </div>
+
+            <button type="submit" class="admin-filter-btn"><i class="fas fa-filter"></i> Filtrer</button>
+            <a href="{% url 'admin_manage_reservations' %}" class="vehicles-reset-btn" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 16px; border-radius:12px; background:var(--gray-100); color:var(--gray-600); font-weight:600;">
+                <i class="fas fa-redo-alt"></i> Reset
+            </a>
+        </form>
+    </section>
+
+    <!-- Reservations Table -->
+    <section class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>#ID</th>
+                    <th>Client & Permis</th>
+                    <th>Véhicule</th>
+                    <th>Période</th>
+                    <th>Montant & Paiement</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reservation in reservations %}
+                <tr>
+                    <td><strong>#{{ reservation.id }}</strong></td>
+                    <td>
+                        <strong>{{ reservation.utilisateur.username }}</strong><br>
+                        <small>{{ reservation.utilisateur.email }}</small><br>
+                        {% if reservation.utilisateur.permis_valide %}
+                            <span class="pill-badge pill-license-ok" style="margin-top:4px;"><i class="fas fa-id-card"></i> Permis vérifié</span>
+                        {% else %}
+                            <span class="pill-badge pill-license-warn" style="margin-top:4px;"><i class="fas fa-triangle-exclamation"></i> Permis non vérifié</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ reservation.voiture.marque }} {{ reservation.voiture.nom }}</strong><br>
+                        <small>{{ reservation.voiture.categorie|default:"-" }} • {{ reservation.voiture.transmission }}</small>
+                    </td>
+                    <td>
+                        {{ reservation.date_debut|date:"d/m/Y" }} → {{ reservation.date_fin|date:"d/m/Y" }}<br>
+                        <small>{{ reservation.nombre_jours }} jour(s)</small>
+                    </td>
+                    <td>
+                        <strong>{{ reservation.montant_total|floatformat:0 }} DH</strong><br>
+                        <form method="POST" action="{% url 'admin_update_payment_status' reservation.id %}" style="margin-top:5px;">
+                            {% csrf_token %}
+                            <select name="statut_paiement" onchange="this.form.submit()" aria-label="Statut paiement" style="font-size:11px; font-weight:700; padding:4px 8px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer;">
+                                <option value="non_paye" {% if reservation.statut_paiement == 'non_paye' %}selected{% endif %}>Non payé</option>
+                                <option value="acompte" {% if reservation.statut_paiement == 'acompte' %}selected{% endif %}>Acompte</option>
+                                <option value="paye" {% if reservation.statut_paiement == 'paye' %}selected{% endif %}>Payé</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ reservation.statut }}">
+                            {{ reservation.get_statut_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button type="button" class="action-btn btn-details open-details-btn"
+                                data-id="{{ reservation.id }}"
+                                data-user="{{ reservation.utilisateur.username }}"
+                                data-email="{{ reservation.utilisateur.email }}"
+                                data-phone="{{ reservation.utilisateur.telephone|default:'-' }}"
+                                data-address="{{ reservation.utilisateur.adresse|default:'-' }}"
+                                data-car="{{ reservation.voiture.marque }} {{ reservation.voiture.nom }}"
+                                data-category="{{ reservation.voiture.categorie|default:'-' }}"
+                                data-fuel="{{ reservation.voiture.carburant|default:'-' }}"
+                                data-start="{{ reservation.date_debut|date:'d/m/Y' }}"
+                                data-end="{{ reservation.date_fin|date:'d/m/Y' }}"
+                                data-total="{{ reservation.montant_total|floatformat:0 }}"
+                                data-status="{{ reservation.get_statut_display }}">
+                                <i class="fas fa-eye"></i> Détails
+                            </button>
+
+                            <a href="{% url 'admin_reservation_contract_pdf' reservation.id %}" target="_blank" class="action-btn btn-print">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+
+                            {% if reservation.statut == 'en_attente' %}
+                                <form method="POST" action="{% url 'admin_validate_reservation' reservation.id %}" style="margin:0;" class="validate-form" data-license-verified="{% if reservation.utilisateur.permis_valide %}1{% else %}0{% endif %}" data-client-name="{{ reservation.utilisateur.username }}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="action-btn btn-validate">
+                                        <i class="fas fa-check"></i> Valider
+                                    </button>
+                                </form>
+
+                                <form method="POST" action="{% url 'admin_refuse_reservation' reservation.id %}" style="margin:0;" class="refuse-form">
+                                    {% csrf_token %}
+                                    <button type="button" class="action-btn btn-refuse refuse-btn">
+                                        <i class="fas fa-times"></i> Refuser
+                                    </button>
+                                </form>
+                            {% elif reservation.statut == 'confirmee' %}
+                                <form method="POST" action="{% url 'admin_finish_reservation' reservation.id %}" style="margin:0;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="action-btn btn-validate" style="background: #e0e7ff; color: #4338ca;">
+                                        <i class="fas fa-flag-checkered"></i> Terminer
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 60px;">
+                        <i class="fas fa-calendar-times" style="font-size: 48px; color: var(--gray-400);"></i>
+                        <p style="margin-top: 16px;">Aucune réservation trouvée.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    {% if reservations.has_other_pages %}
+    <div class="vehicles-pagination" style="display:flex; justify-content:center; gap:8px; margin-top:24px;">
+        {% if reservations.has_previous %}
+            <a href="?page={{ reservations.previous_page_number }}&q={{ current_q }}&user={{ current_user }}&status={{ current_status }}&payment={{ current_payment }}">← Précédent</a>
+        {% endif %}
+        <span class="vehicles-current-page">Page {{ reservations.number }} / {{ reservations.paginator.num_pages }}</span>
+        {% if reservations.has_next %}
+            <a href="?page={{ reservations.next_page_number }}&q={{ current_q }}&user={{ current_user }}&status={{ current_status }}&payment={{ current_payment }}">Suivant →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Details Modal -->
+<div class="admin-modal" id="detailsModal">
+    <div class="admin-modal-backdrop" id="detailsBackdrop"></div>
+    <div class="admin-modal-content">
+        <h3><i class="fas fa-info-circle"></i> Détails de la réservation</h3>
+        <div class="admin-modal-detail-grid">
+            <div class="admin-modal-detail-card"><strong>Réservation</strong><span id="dReservationId"></span></div>
+            <div class="admin-modal-detail-card"><strong>Statut</strong><span id="dStatus"></span></div>
+            <div class="admin-modal-detail-card"><strong>Client</strong><span id="dUser"></span></div>
+            <div class="admin-modal-detail-card"><strong>Email</strong><span id="dEmail"></span></div>
+            <div class="admin-modal-detail-card"><strong>Téléphone</strong><span id="dPhone"></span></div>
+            <div class="admin-modal-detail-card"><strong>Adresse</strong><span id="dAddress"></span></div>
+            <div class="admin-modal-detail-card"><strong>Véhicule</strong><span id="dCar"></span></div>
+            <div class="admin-modal-detail-card"><strong>Catégorie / Carburant</strong><span id="dCarMeta"></span></div>
+            <div class="admin-modal-detail-card"><strong>Date début</strong><span id="dStart"></span></div>
+            <div class="admin-modal-detail-card"><strong>Date fin</strong><span id="dEnd"></span></div>
+            <div class="admin-modal-detail-card"><strong>Montant total</strong><span id="dTotal"></span></div>
+        </div>
+        <button type="button" class="admin-modal-close" id="closeDetailsBtn">Fermer</button>
+    </div>
+</div>
+
+<!-- History Modal -->
+<div class="admin-modal" id="historyModal">
+    <div class="admin-modal-backdrop" id="historyBackdrop"></div>
+    <div class="admin-modal-content">
+        <h3><i class="fas fa-history"></i> Historique des réservations validées</h3>
+        <div class="admin-history-list">
+            {% for item in validated_history %}
+                <div class="admin-history-item">
+                    <strong>#{{ item.id }}</strong> - {{ item.utilisateur.username }}<br>
+                    {{ item.voiture.marque }} {{ item.voiture.nom }}<br>
+                    <small>{{ item.date_debut|date:"d/m/Y" }} → {{ item.date_fin|date:"d/m/Y" }} | {{ item.montant_total|floatformat:0 }} DH</small>
+                </div>
+            {% empty %}
+                <p style="text-align: center; padding: 40px;">Aucune réservation validée pour le moment.</p>
+            {% endfor %}
+        </div>
+        <button type="button" class="admin-modal-close" id="closeHistoryBtn">Fermer</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{% static 'js/admin-modals.js' %}"></script>
+{% endblock %}
